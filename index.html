@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PriceHK 港價 - 香港日用品及美妝格價平台</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang HK", "Microsoft JhengHei", sans-serif; background: #F5F5F4; color: #1C1917; }
+    .brand-orange { background-color: #EA580C; }
+    .brand-orange-text { color: #EA580C; }
+    .brand-orange:hover { background-color: #C2410C; }
+    .modal-bg { background: rgba(0, 0, 0, 0.55); }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- 頂部導覽列 -->
+  <header class="bg-white shadow-sm sticky top-0 z-30 border-b border-stone-200">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2 cursor-pointer" onclick="showView('home')">
+        <div class="w-9 h-9 rounded-full brand-orange text-white flex items-center justify-center font-bold text-lg">港</div>
+        <div>
+          <div class="font-bold text-lg leading-tight text-stone-900">PriceHK 港價</div>
+          <div class="text-[10px] tracking-wider text-stone-500">HK BEAUTY & DAILY COMPARE</div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 flex-wrap">
+        <select id="districtFilter" onchange="renderProducts()" class="text-sm border border-stone-300 rounded-lg px-2.5 py-1.5 bg-stone-50 focus:outline-none focus:ring-2 focus:ring-orange-500">
+          <option value="全部">全部香港地區</option>
+          <option value="銅鑼灣">銅鑼灣</option>
+          <option value="尖沙咀">尖沙咀</option>
+          <option value="旺角">旺角</option>
+          <option value="中環">中環</option>
+          <option value="沙田">沙田</option>
+          <option value="元朗">元朗</option>
+        </select>
+
+        <button id="memberBtn" onclick="openMemberOrAuth()" class="text-sm font-medium bg-stone-900 text-white px-3.5 py-1.5 rounded-lg hover:bg-stone-700 transition">
+          加入會員
+        </button>
+
+        <button onclick="openAdminLogin()" class="text-sm font-medium border border-orange-500 text-orange-600 px-3 py-1.5 rounded-lg hover:bg-orange-50 transition">
+          後台管理
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 主內容區 -->
+  <main class="max-w-5xl w-full mx-auto px-4 py-6 flex-1">
+
+    <!-- 首頁格價區 -->
+    <section id="view-home">
+      <!-- 搜尋欄 -->
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-stone-200 mb-6">
+        <div class="flex flex-col sm:flex-row gap-2">
+          <input id="searchInput" type="text" placeholder="搜尋唇膏、氣墊、洗頭水、護膚品..." oninput="renderProducts()" class="flex-1 border border-stone-300 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500" />
+          <button onclick="renderProducts()" class="brand-orange text-white font-semibold px-6 py-2.5 rounded-xl text-sm transition">格價搜尋</button>
+        </div>
+        <div class="flex items-center justify-between mt-3 text-xs text-stone-500">
+          <span id="resultCount">顯示全部商品</span>
+          <span class="text-orange-600 font-medium">示範版：資料暫存於此瀏覽器 (localStorage)</span>
+        </div>
+      </div>
+
+      <!-- 商品列表 -->
+      <div id="productGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- 會員中心 -->
+    <section id="view-member" class="hidden">
+      <div class="bg-white rounded-2xl p-6 shadow-sm border border-stone-200 mb-6">
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="text-xl font-bold">我的會員中心</h2>
+          <div class="flex gap-2">
+            <button onclick="showView('home')" class="text-sm px-3 py-1.5 rounded-lg border border-stone-300 hover:bg-stone-100">返回格價</button>
+            <button onclick="logoutMember()" class="text-sm px-3 py-1.5 rounded-lg bg-stone-200 hover:bg-stone-300">登出</button>
+          </div>
+        </div>
+        <div id="memberProfileBox" class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6"></div>
+
+        <h3 class="font-bold text-base mb-2 border-t pt-4">我的留貨與收據紀錄</h3>
+        <div id="memberReservationsList" class="space-y-2 text-sm"></div>
+      </div>
+    </section>
+
+    <!-- 管理員後台 -->
+    <section id="view-admin" class="hidden">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+        <div>
+          <h2 class="text-2xl font-bold text-stone-900">PriceHK 管理員後台</h2>
+          <p class="text-xs text-stone-500">管理會員名單、匯出 CSV、更新商品格價及審核收據</p>
+        </div>
+        <div class="flex gap-2">
+          <button onclick="showView('home')" class="text-sm px-3.5 py-1.5 rounded-lg border border-stone-300 bg-white hover:bg-stone-100">返回前台</button>
+          <button onclick="logoutAdmin()" class="text-sm px-3.5 py-1.5 rounded-lg bg-stone-800 text-white hover:bg-stone-700">登出後台</button>
+        </div>
+      </div>
+
+      <!-- 後台統計卡 -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
+        <div class="bg-white p-4 rounded-xl border border-stone-200 shadow-sm">
+          <div class="text-xs text-stone-500">總會員數</div>
+          <div id="statMembers" class="text-2xl font-bold mt-1">0</div>
+        </div>
+        <div class="bg-white p-4 rounded-xl border border-stone-200 shadow-sm">
+          <div class="text-xs text-stone-500">上架商品</div>
+          <div id="statProducts" class="text-2xl font-bold mt-1">0</div>
+        </div>
+        <div class="bg-white p-4 rounded-xl border border-stone-200 shadow-sm">
+          <div class="text-xs text-stone-500">留貨／收據申請</div>
+          <div id="statReservations" class="text-2xl font-bold mt-1">0</div>
+        </div>
+        <div class="bg-white p-4 rounded-xl border border-stone-200 shadow-sm">
+          <div class="text-xs text-stone-500">待審核收據</div>
+          <div id="statPending" class="text-2xl font-bold text-orange-600 mt-1">0</div>
+        </div>
+      </div>
+
+      <!-- 後台分頁按鈕 -->
+      <div class="flex gap-2 mb-4 border-b border-stone-200 pb-2">
+        <button onclick="switchAdminTab('members')" id="tab-members" class="px-4 py-1.5 rounded-lg text-sm font-medium bg-orange-600 text-white">會員管理</button>
+        <button onclick="switchAdminTab('products')" id="tab-products" class="px-4 py-1.5 rounded-lg text-sm font-medium bg-white border border-stone-300">商品與格價</button>
+        <button onclick="switchAdminTab('orders')" id="tab-orders" class="px-4 py-1.5 rounded-lg text-sm font-medium bg-white border border-stone-300">留貨與收據審核</button>
+      </div>
+
+      <!-- 分頁一：會員管理 -->
+      <div id="admin-tab-members" class="bg-white rounded-2xl p-4 shadow-sm border border-stone-200">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <input id="adminMemberSearch" type="text" placeholder="搜尋會員稱呼／電郵／地區..." oninput="renderAdminMembers()" class="border border-stone-300 rounded-lg px-3 py-1.5 text-sm w-full sm:w-64" />
+          <button onclick="exportMembersCSV()" class="bg-emerald-600 text-white text-sm px-4 py-1.5 rounded-lg hover:bg-emerald-700 font-medium">一鍵匯出 CSV (Excel)</button>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left border-collapse">
+            <thead>
+              <tr class="border-b bg-stone-50 text-stone-600">
+                <th class="py-2.5 px-3">稱呼</th>
+                <th class="py-2.5 px-3">電郵 / 電話</th>
+                <th class="py-2.5 px-3">常用地區</th>
+                <th class="py-2.5 px-3">信用分</th>
+                <th class="py-2.5 px-3">積分</th>
+                <th class="py-2.5 px-3">狀態</th>
+                <th class="py-2.5 px-3">操作</th>
+              </tr>
+            </thead>
+            <tbody id="adminMembersTable"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 分頁二：商品管理 -->
+      <div id="admin-tab-products" class="hidden bg-white rounded-2xl p-4 shadow-sm border border-stone-200">
+        <h3 class="font-bold text-base mb-3">新增商品</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2 mb-4">
+          <input id="newProdName" type="text" placeholder="商品名稱" class="border border-stone-300 rounded-lg px-3 py-1.5 text-sm" />
+          <input id="newProdShop" type="text" placeholder="最低價店舖" class="border border-stone-300 rounded-lg px-3 py-1.5 text-sm" />
+          <select id="newProdDistrict" class="border border-stone-300 rounded-lg px-3 py-1.5 text-sm">
+            <option value="銅鑼灣">銅鑼灣</option>
+            <option value="尖沙咀">尖沙咀</option>
+            <option value="旺角">旺角</option>
+            <option value="中環">中環</option>
+            <option value="沙田">沙田</option>
+            <option value="元朗">元朗</option>
+          </select>
+          <input id="newProdLow" type="number" placeholder="最低價 (HK$)" class="border border-stone-300 rounded-lg px-3 py-1.5 text-sm" />
+          <input id="newProdHigh" type="number" placeholder="原價/高價 (HK$)" class="border border-stone-300 rounded-lg px-3 py-1.5 text-sm" />
+        </div>
+        <button onclick="addProduct()" class="brand-orange text-white text-sm font-medium px-4 py-2 rounded-lg mb-5">+ 確認新增商品</button>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left border-collapse">
+            <thead>
+              <tr class="border-b bg-stone-50 text-stone-600">
+                <th class="py-2 px-3">商品名稱</th>
+                <th class="py-2 px-3">地區／店舖</th>
+                <th class="py-2 px-3">最低價</th>
+                <th class="py-2 px-3">高價</th>
+                <th class="py-2 px-3">操作</th>
+              </tr>
+            </thead>
+            <tbody id="adminProductsTable"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 分頁三：留貨與收據審核 -->
+      <div id="admin-tab-orders" class="hidden bg-white rounded-2xl p-4 shadow-sm border border-stone-200">
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left border-collapse">
+            <thead>
+              <tr class="border-b bg-stone-50 text-stone-600">
+                <th class="py-2.5 px-3">會員</th>
+                <th class="py-2.5 px-3">商品</th>
+                <th class="py-2.5 px-3">類型</th>
+                <th class="py-2.5 px-3">時間</th>
+                <th class="py-2.5 px-3">狀態</th>
+                <th class="py-2.5 px-3">操作</th>
+              </tr>
+            </thead>
+            <tbody id="adminOrdersTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 會員登入 / 註冊彈窗 -->
+  <div id="authModal" class="hidden fixed inset-0 modal-bg z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl">
+      <div class="flex justify-between items-center mb-4">
+        <h3 id="authTitle" class="text-xl font-bold">加入 PriceHK 港價會員</h3>
+        <button onclick="closeModal('authModal')" class="text-stone-400 hover:text-stone-700 text-sm">關閉</button>
+      </div>
+
+      <div class="flex gap-2 mb-4 bg-stone-100 p-1 rounded-xl">
+        <button id="authTabReg" onclick="switchAuthTab('register')" class="flex-1 py-1.5 text-sm font-medium rounded-lg bg-white shadow-sm">免費註冊</button>
+        <button id="authTabLogin" onclick="switchAuthTab('login')" class="flex-1 py-1.5 text-sm font-medium rounded-lg text-stone-500">會員登入</button>
+      </div>
+
+      <div id="authFormReg" class="space-y-3">
+        <div>
+          <label class="text-xs font-medium text-stone-600">稱呼 / 暱稱</label>
+          <input id="regName" type="text" placeholder="例如：Yvonne / 阿欣" class="w-full border border-stone-300 rounded-xl px-3 py-2 text-sm mt-1" />
+        </div>
+        <div>
+          <label class="text-xs font-medium text-stone-600">電郵或香港手機號碼</label>
+          <input id="regContact" type="text" placeholder="example@email.com 或 9123 4567" class="w-full border border-stone-300 rounded-xl px-3 py-2 text-sm mt-1" />
+        </div>
+        <div>
+          <label class="text-xs font-medium text-stone-600">登入密碼</label>
+          <input id="regPass" type="password" placeholder="設定密碼" class="w-full border border-stone-300 rounded-xl px-3 py-2 text-sm mt-1" />
+        </div>
+        <div>
+          <label class="text-xs font-medium text-stone-600">最常行嘅香港地區</label>
+          <select id="regDistrict" class="w-full border border-stone-300 rounded-xl px-3 py-2 text-sm mt-1">
+            <option value="銅鑼灣">銅鑼灣</option>
+            <option value="尖沙咀">尖沙咀</option>
+            <option value="旺角">旺角</option>
+            <option value="中環">中環</option>
+            <option value="沙田">沙田</option>
+            <option value="元朗">元朗</option>
+          </select>
+        </div>
+        <button onclick="registerMember()" class="w-full brand-orange text-white font-semibold py-2.5 rounded-xl text-sm mt-2">確認加入會員</button>
+      </div>
+
+      <div id="authFormLogin" class="hidden space-y-3">
+        <div>
+          <label class="text-xs font-medium text-stone-600">電郵或手機號碼</label>
+          <input id="loginContact" type="text" class="w-full border border-stone-300 rounded-xl px-3 py-2 text-sm mt-1" />
+        </div>
+        <div>
+          <label class="text-xs font-medium text-stone-600">密碼</label>
+          <input id="loginPass" type="password" class="w-full border border-stone-300 rounded-xl px-3 py-2 text-sm mt-1" />
+        </div>
+        <button onclick="loginMember()" class="w-full bg-stone-900 text-white font-semibold py-2.5 rounded-xl text-sm mt-2">登入帳戶</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 管理員登入彈窗 -->
+  <div id="adminModal" class="hidden fixed inset-0 modal-bg z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl">
+      <div class="flex justify-between items-center mb-4">
+        <h3 class="text-lg font-bold">管理員後台登入</h3>
+        <button onclick="closeModal('adminModal')" class="text-stone-400 hover:text-stone-700 text-sm">關閉</button>
+      </div>
+      <p class="text-xs text-stone-500 mb-3">預設密碼：<code class="bg-stone-100 px-1.5 py-0.5 rounded font-mono">pricehk2026</code></p>
+      <input id="adminPassInput" type="password" placeholder="請輸入管理員密碼" class="w-full border border-stone-300 rounded-xl px-3 py-2 text-sm mb-3" />
+      <button onclick="verifyAdmin()" class="w-full brand-orange text-white font-semibold py-2.5 rounded-xl text-sm">進入後台</button>
+    </div>
+  </div>
+
+  <footer class="text-center text-xs text-stone-400 py-5 border-t border-stone-200 bg-white mt-10">
+    © 2026 PriceHK 港價 · 示範版網站（支援 GitHub + Netlify 自動部署）
+  </footer>
+
+  <script>
+    const ADMIN_PASS = "pricehk2026";
+    const KEYS = {
+      MEMBERS: "pricehk_members",
+      PRODUCTS: "pricehk_products",
+      ORDERS: "pricehk_orders",
+      CURRENT: "pricehk_current_member"
+    };
+
+    const defaultProducts = [
+      { id: 1, name: "日本保濕美容液 50ml", shop: "Sasa 銅鑼灣店", district: "銅鑼灣", low: 119, high: 168 },
+      { id: 2, name: "氣墊粉底 SPF50+ (自然色)", shop: "卓悅 尖沙咀店", district: "尖沙咀", low: 145, high: 210 },
+      { id: 3, name: "修護洗頭水 450ml", shop: "松本清 旺角店", district: "旺角", low: 68, high: 95 },
+      { id: 4, name: "亮白防曬乳液 60ml", shop: "萬寧 中環店", district: "中環", low: 158, high: 199 },
+      { id: 5, name: "胺基酸潔面乳 120g", shop: "Donki 沙田店", district: "沙田", low: 49, high: 72 },
+      { id: 6, name: "滋潤唇膏 (莓果紅)", shop: "龍城大藥房 尖沙咀", district: "尖沙咀", low: 55, high: 88 }
+    ];
+
+    function loadData(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch { return fallback; }
+    }
+    function saveData(key, val) {
+      localStorage.setItem(key, JSON.stringify(val));
+    }
+
+    let members = loadData(KEYS.MEMBERS, []);
+    let products = loadData(KEYS.PRODUCTS, defaultProducts);
+    let orders = loadData(KEYS.ORDERS, []);
+    let currentMember = loadData(KEYS.CURRENT, null);
+
+    function showView(name) {
+      ['home', 'member', 'admin'].forEach(v => {
+        document.getElementById('view-' + v).classList.toggle('hidden', v !== name);
+      });
+      if (name === 'home') renderProducts();
+      if (name === 'member') renderMemberCenter();
+      if (name === 'admin') renderAdminAll();
+    }
+
+    function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
+    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+    function updateHeaderBtn() {
+      const btn = document.getElementById('memberBtn');
+      btn.textContent = currentMember ? `${currentMember.name}（會員）` : '加入會員';
+    }
+
+    function openMemberOrAuth() {
+      if (currentMember) { showView('member'); }
+      else { switchAuthTab('register'); openModal('authModal'); }
+    }
+
+    function switchAuthTab(tab) {
+      const isReg = tab === 'register';
+      document.getElementById('authFormReg').classList.toggle('hidden', !isReg);
+      document.getElementById('authFormLogin').classList.toggle('hidden', isReg);
+      document.getElementById('authTabReg').className = isReg ? 'flex-1 py-1.5 text-sm font-medium rounded-lg bg-white shadow-sm' : 'flex-1 py-1.5 text-sm font-medium rounded-lg text-stone-500';
+      document.getElementById('authTabLogin').className = !isReg ? 'flex-1 py-1.5 text-sm font-medium rounded-lg bg-white shadow-sm' : 'flex-1 py-1.5 text-sm font-medium rounded-lg text-stone-500';
+    }
+
+    function registerMember() {
+      const name = document.getElementById('regName').value.trim();
+      const contact = document.getElementById('regContact').value.trim();
+      const pass = document.getElementById('regPass').value;
+      const district = document.getElementById('regDistrict').value;
+      if (!name || !contact || !pass) return alert('請填寫所有欄位！');
+      if (members.some(m => m.contact === contact)) return alert('呢個電郵／電話已經註冊咗！');
+
+      const newM = { id: Date.now(), name, contact, pass, district, credit: 100, points: 50, status: '正常', joinedAt: new Date().toLocaleDateString('zh-HK') };
+      members.push(newM);
+      saveData(KEYS.MEMBERS, members);
+      currentMember = newM;
+      saveData(KEYS.CURRENT, currentMember);
+      updateHeaderBtn();
+      closeModal('authModal');
+      alert(`歡迎 ${name}！已獲贈 50 迎新積分。`);
+      showView('member');
+    }
+
+    function loginMember() {
+      const contact = document.getElementById('loginContact').value.trim();
+      const pass = document.getElementById('loginPass').value;
+      const found = members.find(m => m.contact === contact && m.pass === pass);
+      if (!found) return alert('電郵／電話或密碼錯誤！');
+      if (found.status === '停權') return alert('此帳戶已被停權，請聯絡管理員。');
+      currentMember = found;
+      saveData(KEYS.CURRENT, currentMember);
+      updateHeaderBtn();
+      closeModal('authModal');
+      showView('member');
+    }
+
+    function logoutMember() {
+      currentMember = null;
+      saveData(KEYS.CURRENT, null);
+      updateHeaderBtn();
+      showView('home');
+    }
+
+    function renderProducts() {
+      const q = document.getElementById('searchInput').value.trim().toLowerCase();
+      const dist = document.getElementById('districtFilter').value;
+      const list = products.filter(p => {
+        const matchQ = p.name.toLowerCase().includes(q) || p.shop.toLowerCase().includes(q);
+        const matchD = dist === '全部' || p.district === dist;
+        return matchQ && matchD;
+      });
+      document.getElementById('resultCount').textContent = `搵到 ${list.length} 件商品`;
+      const grid = document.getElementById('productGrid');
+      if (!list.length) {
+        grid.innerHTML = `<div class="col-span-full text-center py-12 text-stone-400">暫無符合條件嘅商品</div>`;
+        return;
+      }
+      grid.innerHTML = list.map(p => {
+        const diff = p.high > p.low ? Math.round(((p.high - p.low) / p.high) * 100) : 0;
+        return `
+          <div class="bg-white rounded-2xl p-4 shadow-sm border border-stone-200 flex flex-col justify-between">
+            <div>
+              <div class="flex justify-between items-start gap-2 mb-2">
+                <span class="text-[11px] px-2 py-0.5 rounded-full bg-orange-50 text-orange-700 font-medium">${p.district}</span>
+                ${diff > 0 ? `<span class="text-[11px] px-2 py-0.5 rounded-full bg-red-50 text-red-600 font-bold">平 ${diff}%</span>` : ''}
+              </div>
+              <h3 class="font-bold text-base text-stone-900 mb-1">${p.name}</h3>
+              <p class="text-xs text-stone-500 mb-3">最低價：${p.shop}</p>
+            </div>
+            <div>
+              <div class="flex items-baseline gap-2 mb-3">
+                <span class="text-2xl font-extrabold text-orange-600">HK$${p.low}</span>
+                <span class="text-xs text-stone-400 line-through">HK$${p.high}</span>
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <button onclick="createOrder(${p.id}, '留貨預約')" class="text-xs font-medium bg-stone-900 text-white py-2 rounded-lg hover:bg-stone-700">申請留貨</button>
+                <button onclick="createOrder(${p.id}, '上傳收據賺分')" class="text-xs font-medium border border-orange-500 text-orange-600 py-2 rounded-lg hover:bg-orange-50">上傳收據</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function createOrder(prodId, type) {
+      if (!currentMember) { alert('請先登入或註冊會員！'); openMemberOrAuth(); return; }
+      const p = products.find(x => x.id === prodId);
+      if (!p) return;
+      orders.unshift({
+        id: Date.now(),
+        memberId: currentMember.id,
+        memberName: currentMember.name,
+        productName: p.name,
+        type,
+        time: new Date().toLocaleString('zh-HK'),
+        status: '待審核'
+      });
+      saveData(KEYS.ORDERS, orders);
+      alert(`已成功提交「${type}」：${p.name}！\n管理員批核收據後將自動發放 +50 積分。`);
+    }
+
+    function renderMemberCenter() {
+      if (!currentMember) return;
+      const latest = members.find(m => m.id === currentMember.id) || currentMember;
+      currentMember = latest;
+      document.getElementById('memberProfileBox').innerHTML = `
+        <div class="bg-stone-50 p-4 rounded-xl border">
+          <div class="text-xs text-stone-500">會員稱呼</div>
+          <div class="font-bold text-lg">${latest.name}</div>
+          <div class="text-xs text-stone-500 mt-1">${latest.contact} · ${latest.district}</div>
+        </div>
+        <div class="bg-orange-50 p-4 rounded-xl border border-orange-100">
+          <div class="text-xs text-orange-700">目前回贈積分</div>
+          <div class="font-bold text-2xl text-orange-600">${latest.points} 分</div>
+        </div>
+        <div class="bg-emerald-50 p-4 rounded-xl border border-emerald-100">
+          <div class="text-xs text-emerald-700">信用評分</div>
+          <div class="font-bold text-2xl text-emerald-600">${latest.credit} / 100</div>
+        </div>
+      `;
+      const myOrders = orders.filter(o => o.memberId === latest.id);
+      document.getElementById('memberReservationsList').innerHTML = myOrders.length
+        ? myOrders.map(o => `
+          <div class="flex justify-between items-center p-3 rounded-lg bg-stone-50 border">
+            <div><span class="font-medium">${o.productName}</span> <span class="text-xs text-stone-500">(${o.type})</span><div class="text-xs text-stone-400">${o.time}</div></div>
+            <span class="text-xs px-2.5 py-1 rounded-full ${o.status === '已批核' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}">${o.status}</span>
+          </div>`).join('')
+        : '<div class="text-stone-400 text-sm py-3">暫時未有留貨或收據紀錄。</div>';
+    }
+
+    function openAdminLogin() {
+      document.getElementById('adminPassInput').value = '';
+      openModal('adminModal');
+    }
+
+    function verifyAdmin() {
+      const val = document.getElementById('adminPassInput').value;
+      if (val !== ADMIN_PASS) return alert('密碼錯誤！');
+      closeModal('adminModal');
+      showView('admin');
+    }
+
+    function logoutAdmin() { showView('home'); }
+
+    function switchAdminTab(tab) {
+      ['members', 'products', 'orders'].forEach(t => {
+        document.getElementById('admin-tab-' + t).classList.toggle('hidden', t !== tab);
+        document.getElementById('tab-' + t).className = t === tab
+          ? 'px-4 py-1.5 rounded-lg text-sm font-medium bg-orange-600 text-white'
+          : 'px-4 py-1.5 rounded-lg text-sm font-medium bg-white border border-stone-300';
+      });
+    }
+
+    function renderAdminAll() {
+      document.getElementById('statMembers').textContent = members.length;
+      document.getElementById('statProducts').textContent = products.length;
+      document.getElementById('statReservations').textContent = orders.length;
+      document.getElementById('statPending').textContent = orders.filter(o => o.status === '待審核').length;
+      renderAdminMembers();
+      renderAdminProducts();
+      renderAdminOrders();
+    }
+
+    function renderAdminMembers() {
+      const q = document.getElementById('adminMemberSearch').value.trim().toLowerCase();
+      const filtered = members.filter(m =>
+        m.name.toLowerCase().includes(q) || m.contact.toLowerCase().includes(q) || m.district.toLowerCase().includes(q)
+      );
+      document.getElementById('adminMembersTable').innerHTML = filtered.length
+        ? filtered.map(m => `
+          <tr class="border-b hover:bg-stone-50">
+            <td class="py-2.5 px-3 font-medium">${m.name}</td>
+            <td class="py-2.5 px-3">${m.contact}</td>
+            <td class="py-2.5 px-3">${m.district}</td>
+            <td class="py-2.5 px-3">${m.credit}</td>
+            <td class="py-2.5 px-3">${m.points}</td>
+            <td class="py-2.5 px-3"><span class="text-xs px-2 py-0.5 rounded-full ${m.status === '正常' ? 'bg-emerald-100 text-emerald-700' : 'bg-red-100 text-red-700'}">${m.status}</span></td>
+            <td class="py-2.5 px-3 space-x-2">
+              <button onclick="toggleMemberStatus(${m.id})" class="text-xs text-blue-600 hover:underline">${m.status === '正常' ? '停權' : '恢復'}</button>
+              <button onclick="deleteMember(${m.id})" class="text-xs text-red-600 hover:underline">刪除</button>
+            </td>
+          </tr>`).join('')
+        : '<tr><td colspan="7" class="text-center py-6 text-stone-400">暫無會員資料</td></tr>';
+    }
+
+    function toggleMemberStatus(id) {
+      const m = members.find(x => x.id === id);
+      if (!m) return;
+      m.status = m.status === '正常' ? '停權' : '正常';
+      saveData(KEYS.MEMBERS, members);
+      renderAdminAll();
+    }
+
+    function deleteMember(id) {
+      if (!confirm('確定要刪除此會員？')) return;
+      members = members.filter(x => x.id !== id);
+      saveData(KEYS.MEMBERS, members);
+      renderAdminAll();
+    }
+
+    function exportMembersCSV() {
+      if (!members.length) return alert('暫無會員資料可匯出！');
+      const headers = ['ID', '稱呼', '電郵或電話', '常用地區', '信用分', '積分', '狀態', '加入日期'];
+      const rows = members.map(m => [m.id, m.name, m.contact, m.district, m.credit, m.points, m.status, m.joinedAt]);
+      const csv = '\uFEFF' + [headers, ...rows].map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `PriceHK_Members_${new Date().toISOString().slice(0,10)}.csv`;
+      a.click();
+    }
+
+    function renderAdminProducts() {
+      document.getElementById('adminProductsTable').innerHTML = products.map(p => `
+        <tr class="border-b hover:bg-stone-50">
+          <td class="py-2 px-3 font-medium">${p.name}</td>
+          <td class="py-2 px-3">${p.district} · ${p.shop}</td>
+          <td class="py-2 px-3 text-orange-600 font-bold">HK$${p.low}</td>
+          <td class="py-2 px-3 text-stone-400">HK$${p.high}</td>
+          <td class="py-2 px-3"><button onclick="deleteProduct(${p.id})" class="text-xs text-red-600 hover:underline">下架刪除</button></td>
+        </tr>`).join('');
+    }
+
+    function addProduct() {
+      const name = document.getElementById('newProdName').value.trim();
+      const shop = document.getElementById('newProdShop').value.trim();
+      const district = document.getElementById('newProdDistrict').value;
+      const low = Number(document.getElementById('newProdLow').value);
+      const high = Number(document.getElementById('newProdHigh').value);
+      if (!name || !shop || !low || !high) return alert('請填寫完整商品資料！');
+      products.unshift({ id: Date.now(), name, shop, district, low, high });
+      saveData(KEYS.PRODUCTS, products);
+      ['newProdName', 'newProdShop', 'newProdLow', 'newProdHigh'].forEach(id => document.getElementById(id).value = '');
+      renderAdminAll();
+      alert('商品已成功新增並同步到前台！');
+    }
+
+    function deleteProduct(id) {
+      if (!confirm('確定刪除此商品？')) return;
+      products = products.filter(x => x.id !== id);
+      saveData(KEYS.PRODUCTS, products);
+      renderAdminAll();
+    }
+
+    function renderAdminOrders() {
+      document.getElementById('adminOrdersTable').innerHTML = orders.length
+        ? orders.map(o => `
+          <tr class="border-b hover:bg-stone-50">
+            <td class="py-2.5 px-3 font-medium">${o.memberName}</td>
+            <td class="py-2.5 px-3">${o.productName}</td>
+            <td class="py-2.5 px-3">${o.type}</td>
+            <td class="py-2.5 px-3 text-xs text-stone-500">${o.time}</td>
+            <td class="py-2.5 px-3"><span class="text-xs px-2 py-0.5 rounded-full ${o.status === '已批核' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}">${o.status}</span></td>
+            <td class="py-2.5 px-3">
+              ${o.status === '待審核' ? `<button onclick="approveOrder(${o.id})" class="text-xs bg-emerald-600 text-white px-2.5 py-1 rounded hover:bg-emerald-700">批核 (+50分)</button>` : '<span class="text-xs text-stone-400">已完成</span>'}
+            </td>
+          </tr>`).join('')
+        : '<tr><td colspan="6" class="text-center py-6 text-stone-400">暫無申請紀錄</td></tr>';
+    }
+
+    function approveOrder(id) {
+      const o = orders.find(x => x.id === id);
+      if (!o || o.status === '已批核') return;
+      o.status = '已批核';
+      const m = members.find(x => x.id === o.memberId);
+      if (m) m.points += 50;
+      saveData(KEYS.ORDERS, orders);
+      saveData(KEYS.MEMBERS, members);
+      renderAdminAll();
+    }
+
+    updateHeaderBtn();
+    renderProducts();
+  </script>
+</body>
+</html>
