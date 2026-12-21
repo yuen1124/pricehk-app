@@ -1,636 +1,221 @@
 <!DOCTYPE html>
 <html lang="zh-HK">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PriceHK 港價｜香港美妝・日用・洗護跨舖格價平台</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['"Inter"', '"Noto Sans TC"', 'system-ui', 'sans-serif'],
-          },
-          colors: {
-            brand: '#E84A27',
-            brandDark: '#C43617',
-            cream: '#FAF8F5',
-            ink: '#1F1E1D',
-          },
-        },
-      },
-    };
-  </script>
+ <meta charset="UTF-8" />
+ <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+ <title>PriceHK 港價 | Sephora・Sasa・My Princess・Salala 跨舖格價</title>
+ <style>
+ :root {
+ --primary: #e5005a;
+ --primary-dark: #be004b;
+ --bg: #f5f6f8;
+ --card: #ffffff;
+ --text: #1f2329;
+ --muted: #6b7280;
+ --border: #e5e7eb;
+ }
+ * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "PingFang HK", "Helvetica Neue", Arial, sans-serif; }
+ body { background: var(--bg); color: var(--text); padding-bottom: 56px; }
+ header { background: #111827; color: #fff; position: sticky; top: 0; z-index: 100; padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; box-shadow: 0 2px 10px rgba(0,0,0,0.14); }
+ .header-left { display: flex; align-items: center; gap: 10px; }
+ .logo { font-size: 18px; font-weight: 800; letter-spacing: -0.4px; color: #fff; white-space: nowrap; }
+ .logo span { color: var(--primary); }
+ .region-select { background: #1f2937; color: #f9fafb; border: 1px solid #374151; border-radius: 8px; padding: 5px 8px; font-size: 12px; outline: none; cursor: pointer; }
+ .search-box { flex: 1; min-width: 180px; max-width: 400px; }
+ .search-box input { width: 100%; padding: 7px 14px; border-radius: 999px; border: none; font-size: 13px; outline: none; }
+ .header-actions { display: flex; align-items: center; gap: 6px; }
+ .btn { border: none; border-radius: 8px; padding: 6px 11px; font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap; transition: opacity 0.15s; }
+ .btn:hover { opacity: 0.9; }
+ .btn-member { background: var(--primary); color: #fff; }
+ .btn-admin { background: #374151; color: #f3f4f6; }
+ .btn-outline { background: #fff; color: var(--text); border: 1px solid var(--border); }
+ .btn-danger { background: #dc2626; color: #fff; }
+ .btn-sm { padding: 4px 8px; font-size: 11px; }
+ .hero { background: linear-gradient(135deg, #18181b 0%, #831843 55%, #be123c 100%); color: #fff; padding: 22px 18px; margin: 14px 16px; border-radius: 16px; }
+ .hero h1 { font-size: 20px; line-height: 1.35; margin-bottom: 6px; }
+ .hero p { font-size: 13px; opacity: 0.92; line-height: 1.5; }
+ .hero-stores { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+ .store-pill { font-size: 11px; background: rgba(255,255,255,0.16); padding: 3px 9px; border-radius: 999px; }
+ .member-banner { margin: 0 16px 12px; background: linear-gradient(90deg, #fff1f2 0%, #fce7f3 100%); border: 1px solid #fbcfe8; border-radius: 12px; padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+ .member-banner-text h2 { font-size: 14px; color: #9d174d; margin-bottom: 2px; }
+ .member-banner-text p { font-size: 12px; color: #831843; }
+ .tabs { display: flex; gap: 8px; overflow-x: auto; padding: 4px 16px 10px; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+ .tabs::-webkit-scrollbar { display: none; }
+ .tab { background: #fff; border: 1px solid var(--border); padding: 7px 14px; border-radius: 999px; font-size: 13px; white-space: nowrap; cursor: pointer; color: var(--text); }
+ .tab.active { background: var(--primary); color: #fff; border-color: var(--primary); font-weight: 600; }
+ .toolbar { display: flex; justify-content: space-between; align-items: center; padding: 4px 16px 10px; gap: 10px; flex-wrap: wrap; }
+ .section-title { font-size: 14px; font-weight: 700; }
+ .branch-badge { font-size: 11px; color: #be123c; background: #ffe4e6; padding: 2px 8px; border-radius: 999px; margin-left: 6px; font-weight: 600; }
+ .controls { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+ .sort-select { font-size: 12px; padding: 5px 8px; border-radius: 8px; border: 1px solid var(--border); background: #fff; color: var(--text); }
+ .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(172px, 1fr)); gap: 12px; padding: 0 16px; }
+ .card { background: var(--card); border-radius: 14px; overflow: hidden; border: 1px solid var(--border); display: flex; flex-direction: column; box-shadow: 0 2px 6px rgba(0,0,0,0.03); }
+ .img-wrap { width: 100%; aspect-ratio: 1 / 1; background: #fff; display: flex; align-items: center; justify-content: center; padding: 10px; border-bottom: 1px solid #f0f0f0; position: relative; }
+ .img-wrap img { max-width: 100%; max-height: 100%; object-fit: contain; }
+ .tier-badge { position: absolute; top: 8px; left: 8px; font-size: 9.5px; padding: 2px 6px; border-radius: 5px; font-weight: 700; background: #111827; color: #fff; }
+ .tier-badge.value { background: #047857; }
+ .card-body { padding: 10px 12px; flex: 1; display: flex; flex-direction: column; }
+ .meta-row { display: flex; justify-content: space-between; align-items: center; gap: 4px; margin-bottom: 4px; }
+ .badge { display: inline-block; font-size: 10px; color: var(--primary); background: #ffe4ef; padding: 2px 6px; border-radius: 5px; font-weight: 600; }
+ .brand { font-size: 11px; color: var(--muted); font-weight: 600; }
+ .name { font-size: 13px; font-weight: 600; line-height: 1.35; margin-bottom: 4px; flex: 1; }
+ .sub-tag { font-size: 10.5px; color: #4b5563; margin-bottom: 6px; }
+ .prices { font-size: 11.5px; color: var(--muted); border-top: 1px dashed var(--border); padding-top: 6px; }
+ .price-row { display: flex; justify-content: space-between; margin-bottom: 2px; }
+ .price-row.sephora { color: #111827; font-weight: 600; }
+ .lowest { margin-top: 8px; display: flex; justify-content: space-between; align-items: center; gap: 4px; }
+ .lowest-price { font-size: 16px; font-weight: 800; color: var(--primary); }
+ .shop-tag { font-size: 10.5px; background: #111827; color: #fff; padding: 3px 7px; border-radius: 6px; white-space: nowrap; }
+ .saving-tag { font-size: 10px; color: #059669; font-weight: 600; margin-top: 3px; }
+ .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.55); display: none; align-items: center; justify-content: center; z-index: 999; padding: 16px; }
+ .modal-backdrop.open { display: flex; }
+ .modal { background: #fff; border-radius: 16px; width: 100%; max-width: 520px; max-height: 88vh; overflow-y: auto; padding: 18px 20px; box-shadow: 0 20px 40px rgba(0,0,0,0.2); }
+ .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+ .modal-header h3 { font-size: 16px; font-weight: 700; }
+ .close-btn { background: none; border: none; font-size: 20px; cursor: pointer; color: var(--muted); }
+ .form-group { margin-bottom: 10px; }
+ .form-group label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 4px; color: #374151; }
+ .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; font-size: 13px; }
+ .admin-list { margin-top: 12px; display: flex; flex-direction: column; gap: 8px; max-height: 240px; overflow-y: auto; }
+ .admin-item { border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12px; }
+ .member-status { background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; padding: 10px 12px; border-radius: 10px; font-size: 13px; margin-bottom: 12px; }
+ footer { text-align: center; font-size: 11.5px; color: var(--muted); margin-top: 28px; padding: 0 16px; line-height: 1.6; }
+ </style>
 </head>
-<body class="bg-cream text-ink antialiased">
-  <!-- 頂部公告列 -->
-  <div class="bg-ink text-white text-[11px] py-1.5 px-4">
-    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
-      <span>香港本地專屬格價 · 覆蓋銅鑼灣、旺角、尖沙咀、沙田、觀塘</span>
-      <span class="text-white/75">資料僅供示範參考，實際售價以各門市為準</span>
-    </div>
-  </div>
-
-  <!-- 頂部導覽與搜尋 -->
-  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-stone-200">
-    <div class="max-w-7xl mx-auto px-4 py-3.5 flex flex-wrap items-center gap-3 justify-between">
-      <a href="#" class="flex items-center gap-2.5 shrink-0">
-        <span class="w-10 h-10 rounded-2xl bg-gradient-to-br from-brand to-orange-500 text-white font-black flex items-center justify-center text-lg shadow-sm">港</span>
-        <div class="leading-tight">
-          <div class="font-black text-xl tracking-tight text-ink">PriceHK <span class="text-brand">港價</span></div>
-          <div class="text-[10px] font-semibold text-stone-400 tracking-wide">HK BEAUTY & DAILY COMPARE</div>
-        </div>
-      </a>
-
-      <div class="flex-1 min-w-[240px] max-w-2xl flex rounded-full border-2 border-brand/90 overflow-hidden bg-white shadow-sm">
-        <input id="search-input" oninput="renderProducts()" type="text" placeholder="搜尋唇膏、氣墊、洗頭水、護髮素、洗衣珠、舖頭..." class="flex-1 px-4 py-2.5 text-sm focus:outline-none" />
-        <button onclick="renderProducts()" class="bg-brand hover:bg-brandDark text-white px-6 text-sm font-bold shrink-0 transition">格價搜尋</button>
-      </div>
-
-      <div class="flex items-center gap-2 shrink-0">
-        <button id="member-btn" onclick="openMemberModal()" class="px-3.5 py-2 rounded-full border border-stone-300 bg-white hover:bg-stone-50 text-xs font-bold text-ink transition">
-          加入會員
-        </button>
-        <button onclick="toggleCart(true)" class="relative px-4 py-2 rounded-full bg-ink text-white text-xs font-bold hover:bg-stone-800 transition flex items-center gap-1.5">
-          購物車 <span id="cart-count" class="px-1.5 py-0.5 rounded-full bg-brand text-[11px] font-black">0</span>
-        </button>
-      </div>
-    </div>
-
-    <!-- 分類與香港地區分頁 -->
-    <div class="max-w-7xl mx-auto px-4 pb-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-      <div id="cat-tabs" class="flex items-center gap-1.5 overflow-x-auto pb-0.5"></div>
-      <div id="district-tabs" class="flex items-center gap-1 overflow-x-auto pb-0.5 text-xs"></div>
-    </div>
-  </header>
-
-  <main class="max-w-7xl mx-auto px-4 py-6 space-y-6">
-    <!-- 主視覺橫幅 -->
-    <section class="rounded-3xl bg-gradient-to-br from-[#1F1E1D] via-[#2F2A28] to-[#8C2D19] text-white p-6 md:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6 shadow-sm">
-      <div class="space-y-2.5 max-w-2xl">
-        <div class="inline-flex items-center gap-1.5 text-[11px] font-bold bg-white/15 backdrop-blur px-3 py-1 rounded-full">
-          <span class="w-1.5 h-1.5 rounded-full bg-orange-400"></span> 香港多區門市即時格價
-        </div>
-        <h1 class="text-2xl md:text-4xl font-black tracking-tight leading-tight">
-          買唇膏、化妝品、洗頭水護髮素<br class="hidden sm:block" />一眼睇清全港邊間最抵
-        </h1>
-        <p class="text-sm text-white/80 leading-relaxed">
-          集中比較萬寧、屈臣氏、Sasa、Donki、百佳、惠康同 HKTVmall 價錢，揀啱地區同色號直接加入購物車計總數。
-        </p>
-      </div>
-      <div class="grid grid-cols-3 gap-2.5 shrink-0 text-center">
-        <div class="bg-white/10 backdrop-blur border border-white/10 rounded-2xl px-4 py-3">
-          <div class="text-xl font-black text-orange-300">5</div>
-          <div class="text-[11px] text-white/80 mt-0.5">香港分區</div>
-        </div>
-        <div class="bg-white/10 backdrop-blur border border-white/10 rounded-2xl px-4 py-3">
-          <div class="text-xl font-black text-orange-300">12</div>
-          <div class="text-[11px] text-white/80 mt-0.5">精選貨品</div>
-        </div>
-        <div class="bg-white/10 backdrop-blur border border-white/10 rounded-2xl px-4 py-3">
-          <div class="text-xl font-black text-orange-300">7</div>
-          <div class="text-[11px] text-white/80 mt-0.5">格價商戶</div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 商戶快速篩選與排序 -->
-    <section class="flex flex-wrap items-center justify-between gap-3 bg-white border border-stone-200 rounded-2xl px-4 py-3">
-      <div class="flex flex-wrap items-center gap-2 text-xs">
-        <span class="font-bold text-stone-500">商戶篩選：</span>
-        <div id="shop-filters" class="flex flex-wrap items-center gap-1.5"></div>
-      </div>
-      <div class="flex items-center gap-2 text-xs shrink-0">
-        <span class="text-stone-500 font-semibold">排序：</span>
-        <select id="sort-select" onchange="renderProducts()" class="border border-stone-200 rounded-lg px-2.5 py-1.5 bg-stone-50 text-ink font-semibold focus:outline-none">
-          <option value="default">預設推薦</option>
-          <option value="low">最低價優先</option>
-          <option value="discount">最多折扣優先</option>
-        </select>
-      </div>
-    </section>
-
-    <!-- 商品格 -->
-    <section class="space-y-3">
-      <div class="flex items-center justify-between">
-        <div>
-          <h2 id="section-title" class="text-lg font-extrabold text-ink">全部香港好價</h2>
-          <p id="section-subtitle" class="text-xs text-stone-500 mt-0.5">點擊卡片入面不同舖頭價錢，即可切換並加入購物車</p>
-        </div>
-        <span id="result-count" class="text-xs font-bold bg-stone-200/70 text-stone-700 px-2.5 py-1 rounded-full"></span>
-      </div>
-      <div id="product-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
-    </section>
-
-    <!-- 會員專享介紹條 -->
-    <section class="rounded-3xl bg-white border border-stone-200 p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
-      <div class="space-y-1">
-        <div class="text-xs font-bold text-brand">PriceHK 港價會員</div>
-        <h3 class="text-lg font-extrabold text-ink">免費加入會員，儲存你最常行嘅香港地區</h3>
-        <p class="text-xs text-stone-500">註冊後可一鍵篩選常用分區格價，示範版會將會員資料暫存喺你部機嘅瀏覽器入面。</p>
-      </div>
-      <button onclick="openMemberModal()" class="px-5 py-2.5 rounded-full bg-brand hover:bg-brandDark text-white text-xs font-bold shrink-0 transition">
-        立即免費加入會員
-      </button>
-    </section>
-  </main>
-
-  <footer class="mt-10 border-t border-stone-200 bg-white">
-    <div class="max-w-7xl mx-auto px-4 py-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-stone-500">
-      <div><strong class="text-ink">PriceHK 港價</strong> · 香港美妝・洗護・日用格價示範平台</div>
-      <div>價格與分店資料僅作前端介面展示，未接駁真實付款</div>
-    </div>
-  </footer>
-
-  <!-- 購物車側欄 -->
-  <div id="cart-drawer" class="fixed inset-0 z-50 hidden">
-    <div onclick="toggleCart(false)" class="absolute inset-0 bg-black/40 backdrop-blur-[1px]"></div>
-    <aside class="absolute right-0 top-0 h-full w-full max-w-md bg-white shadow-2xl flex flex-col">
-      <div class="p-4 border-b border-stone-200 flex items-center justify-between">
-        <div>
-          <h3 class="font-extrabold text-base">格價購物清單</h3>
-          <p class="text-[11px] text-stone-400">已按你揀選嘅商戶與香港地區計算</p>
-        </div>
-        <button onclick="toggleCart(false)" class="text-xs font-bold text-stone-500 hover:text-ink px-2 py-1">關閉</button>
-      </div>
-      <div id="cart-items" class="flex-1 overflow-y-auto p-4 space-y-3 text-sm"></div>
-      <div class="p-4 border-t border-stone-200 bg-cream space-y-3">
-        <div class="flex items-center justify-between text-xs text-stone-500">
-          <span>預計較原價節省</span>
-          <span id="cart-save" class="font-bold text-emerald-700">HK$0</span>
-        </div>
-        <div class="flex items-center justify-between font-extrabold text-base">
-          <span>合計</span>
-          <span id="cart-total" class="text-brand">HK$0</span>
-        </div>
-        <button onclick="checkoutDemo()" class="w-full py-2.5 rounded-xl bg-brand hover:bg-brandDark text-white font-bold text-sm transition">
-          儲存示範清單 / 模擬結帳
-        </button>
-      </div>
-    </aside>
-  </div>
-
-  <!-- 會員註冊／登入彈窗 -->
-  <div id="member-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
-    <div onclick="closeMemberModal()" class="absolute inset-0 bg-black/45 backdrop-blur-[1px]"></div>
-    <div class="relative bg-white w-full max-w-md rounded-3xl shadow-2xl border border-stone-200 p-6 space-y-4">
-      <div class="flex items-center justify-between">
-        <div>
-          <h3 id="member-modal-title" class="font-black text-lg text-ink">加入 PriceHK 港價會員</h3>
-          <p class="text-xs text-stone-500 mt-0.5">免費登記，設定你嘅常用香港地區</p>
-        </div>
-        <button onclick="closeMemberModal()" class="text-xs font-bold text-stone-400 hover:text-ink">關閉</button>
-      </div>
-
-      <form id="member-form" onsubmit="saveMember(event)" class="space-y-3 text-sm">
-        <div>
-          <label class="block text-xs font-bold text-stone-600 mb-1">稱呼 / 暱稱</label>
-          <input id="mem-name" required type="text" placeholder="例如：Yvonne / 阿欣" class="w-full px-3.5 py-2 rounded-xl border border-stone-300 focus:outline-none focus:border-brand" />
-        </div>
-        <div>
-          <label class="block text-xs font-bold text-stone-600 mb-1">電郵或香港手機號碼</label>
-          <input id="mem-contact" required type="text" placeholder="example@email.com 或 9123 4567" class="w-full px-3.5 py-2 rounded-xl border border-stone-300 focus:outline-none focus:border-brand" />
-        </div>
-        <div>
-          <label class="block text-xs font-bold text-stone-600 mb-1">最常行嘅香港地區</label>
-          <select id="mem-district" class="w-full px-3.5 py-2 rounded-xl border border-stone-300 bg-white focus:outline-none focus:border-brand">
-            <option value="銅鑼灣">銅鑼灣</option>
-            <option value="旺角">旺角</option>
-            <option value="尖沙咀">尖沙咀</option>
-            <option value="沙田">沙田</option>
-            <option value="觀塘">觀塘</option>
-          </select>
-        </div>
-        <button type="submit" class="w-full py-2.5 rounded-xl bg-brand hover:bg-brandDark text-white font-bold text-sm transition">
-          確認加入會員
-        </button>
-      </form>
-
-      <div id="member-profile" class="hidden space-y-3 text-sm">
-        <div class="rounded-2xl bg-cream border border-stone-200 p-4 space-y-1">
-          <div class="text-xs font-bold text-brand">已登入會員（本機示範）</div>
-          <div id="prof-name" class="text-base font-black text-ink"></div>
-          <div id="prof-contact" class="text-xs text-stone-500"></div>
-          <div id="prof-district" class="text-xs font-semibold text-stone-700 pt-1"></div>
-        </div>
-        <div class="flex gap-2">
-          <button onclick="applyMemberDistrict()" class="flex-1 py-2 rounded-xl bg-ink text-white text-xs font-bold">篩選我嘅常用地區</button>
-          <button onclick="logoutMember()" class="px-4 py-2 rounded-xl border border-stone-300 text-stone-600 text-xs font-bold">登出</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <script>
-    const CATEGORIES = ['全部', '唇膏', '化妝品', '洗頭水', '護髮素', '日用品'];
-    const DISTRICTS = ['全部香港', '銅鑼灣', '旺角', '尖沙咀', '沙田', '觀塘'];
-    const SHOPS = ['全部商戶', '萬寧', '屈臣氏', 'Sasa', 'Donki', 'HKTVmall', '百佳', '惠康'];
-
-    const PRODUCTS = [
-      {
-        id: 1, cat: '唇膏', brand: 'Velvet Lab', title: '絲絨霧面啞光唇膏 3.5g',
-        orig: 168, sold: '3,200+', tag: '人氣熱賣',
-        swatch: 'from-rose-500 via-red-500 to-rose-700',
-        variants: ['#01 豆沙玫瑰', '#05 正宮紅', '#09 肉桂奶茶'],
-        offers: [
-          { shop: 'Sasa', district: '旺角', price: 118, note: '門市現貨' },
-          { shop: '屈臣氏', district: '銅鑼灣', price: 128, note: '會員送贈品' },
-          { shop: 'HKTVmall', district: '全港送貨', price: 125, note: '滿額免運' }
-        ]
-      },
-      {
-        id: 2, cat: '唇膏', brand: 'DewKiss', title: '玻尿酸水光鏡面唇釉 4ml',
-        orig: 135, sold: '1,860+', tag: '滋潤顯白',
-        swatch: 'from-pink-400 to-rose-500',
-        variants: ['#02 蜜桃烏龍', '#04 冰透草莓'],
-        offers: [
-          { shop: 'Donki', district: '尖沙咀', price: 92, note: '特價清貨' },
-          { shop: 'Sasa', district: '沙田', price: 99, note: '兩件再折' },
-          { shop: '萬寧', district: '觀塘', price: 108, note: '門市現貨' }
-        ]
-      },
-      {
-        id: 3, cat: '化妝品', brand: 'AuraSkin', title: '柔焦持妝氣墊粉底 SPF50+ PA+++',
-        orig: 248, sold: '2,410+', tag: '控油持妝',
-        swatch: 'from-amber-200 via-orange-200 to-amber-400',
-        variants: ['01 白皙色', '02 自然色', '03 暖杏色'],
-        offers: [
-          { shop: 'Sasa', district: '銅鑼灣', price: 179, note: '連補充裝' },
-          { shop: '屈臣氏', district: '尖沙咀', price: 189, note: '易賞錢積分' },
-          { shop: 'HKTVmall', district: '全港送貨', price: 185, note: '官方旗艦' }
-        ]
-      },
-      {
-        id: 4, cat: '化妝品', brand: 'TonePlay', title: '大地色十色日常眼影盤',
-        orig: 159, sold: '1,120+', tag: '新手必入',
-        swatch: 'from-amber-700 via-stone-600 to-stone-800',
-        variants: ['焦糖拿鐵', '玫瑰煙燻'],
-        offers: [
-          { shop: 'Donki', district: '銅鑼灣', price: 105, note: '日本進口' },
-          { shop: 'Sasa', district: '旺角', price: 112, note: '門市現貨' }
-        ]
-      },
-      {
-        id: 5, cat: '洗頭水', brand: 'BotaniPure', title: '無矽靈生薑防脫洗頭水 500ml',
-        orig: 145, sold: '4,580+', tag: '防脫健髮',
-        swatch: 'from-emerald-500 to-teal-700',
-        variants: ['500ml 泵裝', '1000ml 補充裝'],
-        offers: [
-          { shop: '百佳', district: '觀塘', price: 89, note: '兩支平均$84' },
-          { shop: '萬寧', district: '沙田', price: 95, note: 'yuu 印花' },
-          { shop: 'HKTVmall', district: '全港送貨', price: 92, note: '直送到家' }
-        ]
-      },
-      {
-        id: 6, cat: '洗頭水', brand: 'Hokkaido Mist', title: '胺基酸清爽控油洗髮露 480ml',
-        orig: 128, sold: '2,930+', tag: '油頭救星',
-        swatch: 'from-sky-400 to-blue-600',
-        variants: ['薄荷控油', '柚子清香'],
-        offers: [
-          { shop: 'Donki', district: '尖沙咀', price: 78, note: '限定優惠' },
-          { shop: '屈臣氏', district: '旺角', price: 88, note: '門市現貨' },
-          { shop: '惠康', district: '沙田', price: 85, note: '週末特價' }
-        ]
-      },
-      {
-        id: 7, cat: '護髮素', brand: 'SilkCare', title: '角蛋白深層修護護髮素 450ml',
-        orig: 138, sold: '3,110+', tag: '順滑抗毛躁',
-        swatch: 'from-violet-400 to-purple-700',
-        variants: ['受損修護', '亮澤柔順'],
-        offers: [
-          { shop: '萬寧', district: '銅鑼灣', price: 84, note: '第二件半價' },
-          { shop: '百佳', district: '觀塘', price: 88, note: '門市現貨' },
-          { shop: 'HKTVmall', district: '全港送貨', price: 86, note: '官方直營' }
-        ]
-      },
-      {
-        id: 8, cat: '護髮素', brand: 'Tsubaki Glow', title: '山茶花免沖洗修護髮膜 180g',
-        orig: 112, sold: '2,040+', tag: '快速吸收',
-        swatch: 'from-fuchsia-400 to-rose-600',
-        variants: ['金色修護', '粉色保濕'],
-        offers: [
-          { shop: 'Donki', district: '旺角', price: 69, note: '人氣補貨' },
-          { shop: 'Sasa', district: '尖沙咀', price: 75, note: '門市現貨' },
-          { shop: '屈臣氏', district: '沙田', price: 79, note: '門市現貨' }
-        ]
-      },
-      {
-        id: 9, cat: '日用品', brand: 'CleanDrop', title: '4 合 1 抗菌濃縮洗衣凝珠 (60粒)',
-        orig: 129, sold: '6,820+', tag: '高性價比',
-        swatch: 'from-indigo-400 to-cyan-600',
-        variants: ['薰衣草香', '清檸皂香'],
-        offers: [
-          { shop: '惠康', district: '觀塘', price: 79, note: '買滿$200送券' },
-          { shop: '百佳', district: '旺角', price: 82, note: '門市現貨' },
-          { shop: 'HKTVmall', district: '全港送貨', price: 80, note: '大件送上樓' }
-        ]
-      },
-      {
-        id: 10, cat: '日用品', brand: 'PureFoam', title: '胺基酸溫和潔面慕斯 200ml',
-        orig: 98, sold: '1,950+', tag: '敏感肌適用',
-        swatch: 'from-slate-300 to-slate-500',
-        variants: ['原味無香', '洋甘菊'],
-        offers: [
-          { shop: '屈臣氏', district: '銅鑼灣', price: 62, note: '門市現貨' },
-          { shop: '萬寧', district: '沙田', price: 65, note: 'yuu 積分' }
-        ]
-      },
-      {
-        id: 11, cat: '日用品', brand: 'SoftCloud', title: '四層竹漿壓花卷紙 (12卷裝)',
-        orig: 68, sold: '5,400+', tag: '家庭必囤',
-        swatch: 'from-amber-400 to-yellow-600',
-        variants: ['無香原木', '微香款'],
-        offers: [
-          { shop: '惠康', district: '沙田', price: 46, note: '兩條$88' },
-          { shop: '百佳', district: '尖沙咀', price: 48, note: '門市現貨' }
-        ]
-      },
-      {
-        id: 12, cat: '護髮素', brand: 'ArganPro', title: '摩洛哥堅果油護髮精油 100ml',
-        orig: 185, sold: '1,620+', tag: '防熱修復',
-        swatch: 'from-orange-400 to-amber-700',
-        variants: ['經典款', '清爽型'],
-        offers: [
-          { shop: 'Sasa', district: '銅鑼灣', price: 119, note: '限時特價' },
-          { shop: 'Donki', district: '尖沙咀', price: 125, note: '日本版' },
-          { shop: 'HKTVmall', district: '全港送貨', price: 122, note: '快速出貨' }
-        ]
-      }
-    ];
-
-    let activeCat = '全部';
-    let activeDistrict = '全部香港';
-    let activeShop = '全部商戶';
-    const selectedVariant = {};
-    const selectedOfferIdx = {};
-    PRODUCTS.forEach(p => {
-      selectedVariant[p.id] = p.variants[0];
-      selectedOfferIdx[p.id] = 0;
-    });
-    let cart = [];
-
-    function getMember() {
-      try { return JSON.parse(localStorage.getItem('pricehk_member') || 'null'); } catch { return null; }
-    }
-
-    function updateMemberUI() {
-      const m = getMember();
-      const btn = document.getElementById('member-btn');
-      if (m) {
-        btn.textContent = `Hi, ${m.name}`;
-        btn.className = 'px-3.5 py-2 rounded-full border border-brand/40 bg-orange-50 text-brand text-xs font-bold transition';
-      } else {
-        btn.textContent = '加入會員';
-        btn.className = 'px-3.5 py-2 rounded-full border border-stone-300 bg-white hover:bg-stone-50 text-xs font-bold text-ink transition';
-      }
-    }
-
-    function openMemberModal() {
-      const m = getMember();
-      const form = document.getElementById('member-form');
-      const prof = document.getElementById('member-profile');
-      const title = document.getElementById('member-modal-title');
-      if (m) {
-        title.textContent = 'PriceHK 港價會員資料';
-        form.classList.add('hidden');
-        prof.classList.remove('hidden');
-        document.getElementById('prof-name').textContent = m.name;
-        document.getElementById('prof-contact').textContent = m.contact;
-        document.getElementById('prof-district').textContent = `常用香港地區：${m.district}`;
-      } else {
-        title.textContent = '加入 PriceHK 港價會員';
-        form.classList.remove('hidden');
-        prof.classList.add('hidden');
-      }
-      document.getElementById('member-modal').classList.remove('hidden');
-    }
-
-    function closeMemberModal() {
-      document.getElementById('member-modal').classList.add('hidden');
-    }
-
-    function saveMember(e) {
-      e.preventDefault();
-      const m = {
-        name: document.getElementById('mem-name').value.trim(),
-        contact: document.getElementById('mem-contact').value.trim(),
-        district: document.getElementById('mem-district').value
-      };
-      if (!m.name || !m.contact) return;
-      localStorage.setItem('pricehk_member', JSON.stringify(m));
-      updateMemberUI();
-      openMemberModal();
-    }
-
-    function applyMemberDistrict() {
-      const m = getMember();
-      if (m && m.district) setDistrict(m.district);
-      closeMemberModal();
-    }
-
-    function logoutMember() {
-      localStorage.removeItem('pricehk_member');
-      updateMemberUI();
-      openMemberModal();
-    }
-
-    function renderFilters() {
-      document.getElementById('cat-tabs').innerHTML = CATEGORIES.map(c => {
-        const active = c === activeCat;
-        return `<button onclick="setCat('${c}')" class="px-3.5 py-1.5 rounded-full text-xs font-bold shrink-0 transition ${active ? 'bg-brand text-white shadow-sm' : 'bg-stone-100 text-stone-700 hover:bg-stone-200'}">${c}</button>`;
-      }).join('');
-
-      document.getElementById('district-tabs').innerHTML = DISTRICTS.map(d => {
-        const active = d === activeDistrict;
-        return `<button onclick="setDistrict('${d}')" class="px-2.5 py-1 rounded-lg font-semibold shrink-0 transition ${active ? 'bg-ink text-white' : 'bg-white border border-stone-200 text-stone-600 hover:bg-stone-50'}">${d}</button>`;
-      }).join('');
-
-      document.getElementById('shop-filters').innerHTML = SHOPS.map(s => {
-        const active = s === activeShop;
-        return `<button onclick="setShop('${s}')" class="px-2.5 py-1 rounded-full font-semibold transition ${active ? 'bg-brand/10 text-brand border border-brand/40' : 'bg-stone-100 text-stone-600 hover:bg-stone-200'}">${s}</button>`;
-      }).join('');
-    }
-
-    function setCat(c) { activeCat = c; renderFilters(); renderProducts(); }
-    function setDistrict(d) { activeDistrict = d; renderFilters(); renderProducts(); }
-    function setShop(s) { activeShop = s; renderFilters(); renderProducts(); }
-    function pickVariant(id, v) { selectedVariant[id] = v; renderProducts(); }
-    function pickOffer(id, idx) { selectedOfferIdx[id] = idx; renderProducts(); }
-
-    function getLowestOffer(p) {
-      return p.offers.reduce((min, o) => o.price < min.price ? o : min, p.offers[0]);
-    }
-
-    function renderProducts() {
-      const q = (document.getElementById('search-input').value || '').trim().toLowerCase();
-      const sortBy = document.getElementById('sort-select').value;
-
-      let list = PRODUCTS.filter(p => {
-        const matchCat = activeCat === '全部' || p.cat === activeCat;
-        const matchDistrict = activeDistrict === '全部香港' || p.offers.some(o => o.district === activeDistrict || o.district === '全港送貨');
-        const matchShop = activeShop === '全部商戶' || p.offers.some(o => o.shop === activeShop);
-        const matchQ = !q || p.title.toLowerCase().includes(q) || p.brand.toLowerCase().includes(q) || p.cat.toLowerCase().includes(q) || p.offers.some(o => o.shop.toLowerCase().includes(q) || o.district.toLowerCase().includes(q));
-        return matchCat && matchDistrict && matchShop && matchQ;
-      });
-
-      if (sortBy === 'low') {
-        list = [...list].sort((a, b) => getLowestOffer(a).price - getLowestOffer(b).price);
-      } else if (sortBy === 'discount') {
-        list = [...list].sort((a, b) => (b.orig - getLowestOffer(b).price) - (a.orig - getLowestOffer(a).price));
-      }
-
-      document.getElementById('section-title').textContent = `${activeCat === '全部' ? '全部商品' : activeCat} · ${activeDistrict}`;
-      document.getElementById('result-count').textContent = `${list.length} 款格價`;
-
-      const grid = document.getElementById('product-grid');
-      if (!list.length) {
-        grid.innerHTML = '<div class="col-span-full bg-white rounded-3xl border border-stone-200 p-12 text-center text-stone-500 text-sm">搵唔到符合條件嘅商品，試下轉返「全部香港」或「全部商戶」。</div>';
-        return;
-      }
-
-      grid.innerHTML = list.map(p => {
-        const lowest = getLowestOffer(p);
-        const curV = selectedVariant[p.id];
-        const curIdx = selectedOfferIdx[p.id] ?? 0;
-        const curOffer = p.offers[curIdx] || p.offers[0];
-        const savePct = Math.round(((p.orig - lowest.price) / p.orig) * 100);
-
-        return `
-          <article class="bg-white rounded-3xl border border-stone-200 overflow-hidden flex flex-col justify-between hover:shadow-lg hover:-translate-y-0.5 transition">
-            <div>
-              <div class="relative h-32 bg-gradient-to-br ${p.swatch} p-4 flex flex-col justify-between text-white">
-                <div class="flex items-center justify-between">
-                  <span class="text-[11px] font-bold bg-black/45 backdrop-blur px-2.5 py-0.5 rounded-full">${p.tag}</span>
-                  <span class="text-[11px] font-black bg-white text-brand px-2 py-0.5 rounded-full">省 ${savePct}%</span>
-                </div>
-                <div class="flex items-end justify-between">
-                  <span class="text-xs font-bold opacity-90">${p.brand} · ${p.cat}</span>
-                  <span class="text-[11px] bg-black/30 px-2 py-0.5 rounded-full">已售 ${p.sold}</span>
-                </div>
-              </div>
-
-              <div class="p-4 space-y-3">
-                <h3 class="font-extrabold text-sm text-ink leading-snug line-clamp-2">${p.title}</h3>
-
-                <div class="flex flex-wrap gap-1">
-                  ${p.variants.map(v => {
-                    const sel = v === curV;
-                    return `<button onclick="pickVariant(${p.id}, '${v}')" class="text-[11px] px-2 py-0.5 rounded-md border transition ${sel ? 'border-brand bg-orange-50 text-brand font-bold' : 'border-stone-200 text-stone-600 hover:bg-stone-50'}">${v}</button>`;
-                  }).join('')}
-                </div>
-
-                <!-- 香港各舖頭價錢分表 -->
-                <div class="space-y-1.5 pt-1">
-                  <div class="text-[11px] font-bold text-stone-400">香港各舖頭價錢（點選商戶）：</div>
-                  ${p.offers.map((o, idx) => {
-                    const isBest = o.price === lowest.price;
-                    const isSel = idx === curIdx;
-                    return `
-                      <button onclick="pickOffer(${p.id}, ${idx})" class="w-full text-left px-2.5 py-2 rounded-xl border text-xs flex items-center justify-between gap-2 transition ${isSel ? 'border-brand bg-orange-50/70' : 'border-stone-200 hover:bg-stone-50'}">
-                        <div>
-                          <span class="font-bold text-ink">${o.shop}</span>
-                          <span class="text-[11px] text-stone-500 ml-1">${o.district}</span>
-                          ${isBest ? '<span class="ml-1.5 text-[10px] font-black bg-emerald-100 text-emerald-800 px-1.5 py-0.5 rounded">最低價</span>' : ''}
-                          <div class="text-[10px] text-stone-400">${o.note}</div>
-                        </div>
-                        <div class="font-black ${isSel ? 'text-brand' : 'text-ink'}">HK$${o.price}</div>
-                      </button>
-                    `;
-                  }).join('')}
-                </div>
-              </div>
-            </div>
-
-            <div class="px-4 pb-4 pt-3 border-t border-stone-100 flex items-center justify-between gap-2 bg-stone-50/60">
-              <div>
-                <div class="text-[11px] text-stone-400 line-through">原價 HK$${p.orig}</div>
-                <div class="text-lg font-black text-brand leading-tight">HK$${curOffer.price}</div>
-              </div>
-              <button onclick="addToCart(${p.id})" class="px-4 py-2 rounded-xl bg-brand hover:bg-brandDark text-white text-xs font-bold transition shadow-sm">
-                加入清單
-              </button>
-            </div>
-          </article>
-        `;
-      }).join('');
-    }
-
-    function addToCart(id) {
-      const p = PRODUCTS.find(x => x.id === id);
-      const variant = selectedVariant[id];
-      const offer = p.offers[selectedOfferIdx[id] ?? 0] || p.offers[0];
-      const key = `${id}-${variant}-${offer.shop}`;
-      const existing = cart.find(item => item.key === key);
-      if (existing) {
-        existing.qty += 1;
-      } else {
-        cart.push({
-          key, title: p.title, variant, shop: offer.shop,
-          district: offer.district, price: offer.price, orig: p.orig, qty: 1
-        });
-      }
-      renderCart();
-      toggleCart(true);
-    }
-
-    function changeQty(idx, delta) {
-      cart[idx].qty += delta;
-      if (cart[idx].qty <= 0) cart.splice(idx, 1);
-      renderCart();
-    }
-
-    function renderCart() {
-      const count = cart.reduce((s, x) => s + x.qty, 0);
-      const total = cart.reduce((s, x) => s + x.qty * x.price, 0);
-      const save = cart.reduce((s, x) => s + x.qty * Math.max(0, x.orig - x.price), 0);
-
-      document.getElementById('cart-count').textContent = count;
-      document.getElementById('cart-total').textContent = `HK$${total.toLocaleString()}`;
-      document.getElementById('cart-save').textContent = `HK$${save.toLocaleString()}`;
-
-      const box = document.getElementById('cart-items');
-      if (!cart.length) {
-        box.innerHTML = '<div class="text-center text-stone-400 py-14 text-xs">購物清單仲係空嘅，揀件唇膏、洗頭水或護髮素試下格價先。</div>';
-        return;
-      }
-
-      box.innerHTML = cart.map((item, i) => `
-        <div class="border border-stone-200 rounded-2xl p-3 flex items-center justify-between gap-2">
-          <div class="space-y-0.5">
-            <div class="font-bold text-ink text-xs">${item.title}</div>
-            <div class="text-[11px] text-stone-500">${item.variant} · ${item.shop}（${item.district}）</div>
-            <div class="text-xs font-black text-brand">HK$${item.price}</div>
-          </div>
-          <div class="flex items-center gap-1.5 shrink-0">
-            <button onclick="changeQty(${i}, -1)" class="w-6 h-6 rounded-lg bg-stone-100 hover:bg-stone-200 font-bold text-xs">-</button>
-            <span class="w-5 text-center font-bold text-xs">${item.qty}</span>
-            <button onclick="changeQty(${i}, 1)" class="w-6 h-6 rounded-lg bg-stone-100 hover:bg-stone-200 font-bold text-xs">+</button>
-          </div>
-        </div>
-      `).join('');
-    }
-
-    function toggleCart(open) {
-      document.getElementById('cart-drawer').classList.toggle('hidden', !open);
-    }
-
-    function checkoutDemo() {
-      if (!cart.length) return;
-      const m = getMember();
-      alert(`${m ? m.name + '，' : ''}示範清單已儲存！（未接駁真實付款）`);
-      cart = [];
-      renderCart();
-      toggleCart(false);
-    }
-
-    updateMemberUI();
-    renderFilters();
-    renderProducts();
-    renderCart();
-  </script>
+<body>
+ <header>
+ <div class="header-left">
+ <div class="logo">Price<span>HK</span> 港價</div>
+ <select class="region-select" id="regionSelect" onchange="changeRegion(this.value)" title="選擇地區 / 分店">
+ <option value="all">全港分店</option>
+ <option value="hk">香港島（銅鑼灣・中環・太古城）</option>
+ <option value="kln">九龍（尖沙咀・旺角・觀塘）</option>
+ <option value="nt">新界（沙田・屯門・元朗）</option>
+ </select>
+ </div>
+ <div class="search-box">
+ <input type="text" id="searchInput" placeholder="搜尋品牌、彩妝、護膚（如 YSL、神仙水、100ml）" oninput="renderProducts()" />
+ </div>
+ <div class="header-actions">
+ <button class="btn btn-member" id="memberBtn" onclick="openMemberModal()">加入會員</button>
+ <button class="btn btn-admin" onclick="openAdminModal()">管理後台</button>
+ </div>
+ </header>
+ <section class="hero">
+ <h1>Sephora 專櫃彩妝 × 港式美妝連鎖<br>一眼格盡全港邊間最抵</h1>
+ <p>整合彩妝、底妝、護膚、洗護與香氛格價，支援分區分店參考、Sasa 會員權益及後台 SKU 管理</p>
+ <div class="hero-stores">
+ <span class="store-pill">Sephora</span><span class="store-pill">Sasa 莎莎</span><span class="store-pill">My Princess</span><span class="store-pill">Salala Beauty</span><span class="store-pill">Donki</span><span class="store-pill">萬寧</span><span class="store-pill">屈臣氏</span><span class="store-pill">HKTVmall</span>
+ </div>
+ </section>
+ <section class="member-banner" id="memberBanner">
+ <div class="member-banner-text">
+ <h2 id="memberBannerTitle">Sasa 莎莎 × PriceHK 會員計劃</h2>
+ <p id="memberBannerDesc">立即免費註冊或登入會員，紀錄常去分店、解鎖會員專屬格價提示</p>
+ </div>
+ <button class="btn btn-member" onclick="openMemberModal()" id="memberBannerBtn">Sasa Join Member / 登入</button>
+ </section>
+ <div class="tabs" id="tabs">
+ <button class="tab active" onclick="setCategory('全部', this)">全部商品</button>
+ <button class="tab" onclick="setCategory('護膚保養', this)">護膚保養</button>
+ <button class="tab" onclick="setCategory('底妝防曬', this)">面部彩妝・防曬</button>
+ <button class="tab" onclick="setCategory('彩妝唇妝', this)">唇妝</button>
+ <button class="tab" onclick="setCategory('面膜', this)">面膜</button>
+ <button class="tab" onclick="setCategory('洗髮護髮', this)">洗髮護髮</button>
+ <button class="tab" onclick="setCategory('身體沐浴', this)">身體沐浴</button>
+ <button class="tab" onclick="setCategory('香水香氛', this)">香水香氛</button>
+ </div>
+ <div class="toolbar">
+ <div class="section-title"><span id="countTitle">全部商品</span><span class="branch-badge" id="branchLabel">全港分店</span></div>
+ <div class="controls">
+ <select class="sort-select" id="tierSelect" onchange="renderProducts()"><option value="all">全部定位</option><option value="sephora">Sephora / 專櫃線</option><option value="value">連鎖 / 開架抵買</option></select>
+ <select class="sort-select" id="sortSelect" onchange="renderProducts()"><option value="default">預設排序</option><option value="low">價格：由低至高</option><option value="high">價格：由高至低</option><option value="saving">慳最多優先</option></select>
+ </div>
+ </div>
+ <main class="grid" id="productGrid"></main>
+ <footer>PriceHK 港價 · 參考 Sephora HK、Sasa、My Princess、Salala 及連鎖店架構<br>實際售價及會員折扣以各商戶門市及網店為準</footer>
+ <div class="modal-backdrop" id="memberModal"><div class="modal"><div class="modal-header"><h3>Sasa Join Member · 會員登入 / 註冊</h3><button class="close-btn" onclick="closeModal('memberModal')">&times;</button></div><div id="memberLoggedInView" style="display:none;"><div class="member-status" id="memberStatusText"></div><button class="btn btn-outline" style="width:100%;" onclick="logoutMember()">登出會員</button></div><form id="memberForm" onsubmit="saveMember(event)"><div class="form-group"><label>會員姓名 / 稱呼</label><input type="text" id="memberName" required placeholder="例如：Yvonne" /></div><div class="form-group"><label>電郵或電話</label><input type="text" id="memberContact" required placeholder="例如：example@email.com 或 6663XXXX" /></div><div class="form-group"><label>常用分店地區</label><select id="memberBranch"><option value="hk">香港島（銅鑼灣・中環・太古城）</option><option value="kln">九龍（尖沙咀・旺角・觀塘）</option><option value="nt">新界（沙田・屯門・元朗）</option></select></div><button type="submit" class="btn btn-member" style="width:100%; padding:9px;">立即加入 / 登入</button></form></div></div>
+ <div class="modal-backdrop" id="adminModal"><div class="modal"><div class="modal-header"><h3>PriceHK 管理後台（CRUD）</h3><button class="close-btn" onclick="closeModal('adminModal')">&times;</button></div><div id="adminAuthView"><div class="form-group"><label>管理員密碼</label><input type="password" id="adminPwd" placeholder="請輸入密碼（預設：pricehk2026）" /></div><button class="btn btn-admin" style="width:100%; padding:9px;" onclick="loginAdmin()">登入後台</button></div><div id="adminPanelView" style="display:none;"><form id="skuForm" onsubmit="saveSku(event)"><input type="hidden" id="editIndex" value="-1" /><div class="form-group"><label>品牌</label><input type="text" id="skuBrand" required /></div><div class="form-group"><label>產品名稱</label><input type="text" id="skuName" required /></div><div class="form-group"><label>分類</label><select id="skuCategory"><option value="護膚保養">護膚保養</option><option value="底妝防曬">底妝防曬</option><option value="彩妝唇妝">彩妝唇妝</option><option value="面膜">面膜</option><option value="洗髮護髮">洗髮護髮</option><option value="身體沐浴">身體沐浴</option><option value="香水香氛">香水香氛</option></select></div><div class="form-group"><label>定位</label><select id="skuTier"><option value="sephora">Sephora / 專櫃線</option><option value="value">連鎖 / 開架抵買</option></select></div><div class="form-group"><label>圖片路徑</label><input type="text" id="skuImg" /></div><div class="form-group"><label>商戶價格</label><textarea id="skuStores" rows="3" required></textarea></div><div style="display:flex; gap:8px;"><button type="submit" class="btn btn-member" style="flex:1;" id="skuSubmitBtn">新增 SKU</button><button type="button" class="btn btn-outline" onclick="resetSkuForm()">清除</button></div></form><div style="display:flex; justify-content:space-between; align-items:center; margin-top:14px;"><strong style="font-size:13px;">現有商品（<span id="adminCount">0</span>）</strong><button class="btn btn-danger btn-sm" onclick="resetDefaultSkus()">重設預設 SKU</button></div><div class="admin-list" id="adminList"></div></div></div></div>
+ <script>
+ const STORAGE_KEY = "pricehk_state_v3";
+ const ADMIN_PWD = "pricehk2026";
+ const REGION_LABELS = { all: "全港分店", hk: "香港島（銅鑼灣・中環・太古城）", kln: "九龍（尖沙咀・旺角・觀塘）", nt: "新界（沙田・屯門・元朗）" };
+ const DEFAULT_PRODUCTS = [
+ { brand: "SK-II", name: "神仙水護膚精華 230ml", category: "護膚保養", tier: "sephora", makeupTag: "精華水・打底", img: "./sk-ii-facial-treatment-essence-230ml.jpg", stores: [{ shop: "Salala", price: 1150 }, { shop: "Sasa", price: 1180 }, { shop: "HKTVmall", price: 1250 }, { shop: "專櫃", price: 1630 }] },
+ { brand: "Estée Lauder", name: "升級再生基因修復精華 小棕瓶 100ml", category: "護膚保養", tier: "sephora", makeupTag: "修護精華", img: "./estee-lauder-anr-100ml.jpg", stores: [{ shop: "Salala", price: 890 }, { shop: "Sasa", price: 945 }, { shop: "HKTVmall", price: 998 }] },
+ { brand: "La Mer", name: "修護精萃水 150ml", category: "護膚保養", tier: "sephora", makeupTag: "保濕精萃", img: "./lamer-treatment-lotion.jpg", stores: [{ shop: "Salala", price: 960 }, { shop: "Sasa", price: 980 }, { shop: "專櫃", price: 1450 }] },
+ { brand: "La Mer", name: "極緻修護精華 The Concentrate 50ml", category: "護膚保養", tier: "sephora", makeupTag: "屏障修護", img: "./lamer-the-concentrate.jpg", stores: [{ shop: "Salala", price: 2980 }, { shop: "Sasa", price: 3150 }, { shop: "專櫃", price: 4210 }] },
+ { brand: "La Mer", name: "精華面霜 Crème de la Mer 60ml", category: "護膚保養", tier: "sephora", makeupTag: "滋潤面霜", img: "./lamer-moisturizing-cream.jpg", stores: [{ shop: "Salala", price: 2150 }, { shop: "Sasa", price: 2280 }, { shop: "專櫃", price: 3100 }] },
+ { brand: "HR", name: "活顏修護舒緩晚霜 黑繃帶 50ml", category: "護膚保養", tier: "sephora", makeupTag: "抗老修護", img: "./hr-black-bandage.jpg", stores: [{ shop: "Salala", price: 2480 }, { shop: "Sasa", price: 2590 }, { shop: "專櫃", price: 3480 }] },
+ { brand: "HR", name: "黑白繃帶面霜日夜套裝", category: "護膚保養", tier: "sephora", makeupTag: "禮盒套裝", img: "./hr-replasty-set.jpg", stores: [{ shop: "Sasa", price: 4280 }, { shop: "HKTVmall", price: 4580 }] },
+ { brand: "Anessa", name: "極防水美肌UV乳液 金瓶 SPF50+ 60ml", category: "底妝防曬", tier: "value", makeupTag: "高倍防曬", img: "./anessa-gold-milk-60ml.jpg", stores: [{ shop: "My Princess", price: 148 }, { shop: "Sasa", price: 165 }, { shop: "萬寧", price: 199 }] },
+ { brand: "SOFINA", name: "Primavista 持久控油底霜 25ml", category: "底妝防曬", tier: "value", makeupTag: "妝前控油", img: "./sofina-primavista-base.jpg", stores: [{ shop: "My Princess", price: 168 }, { shop: "Sasa", price: 185 }, { shop: "屈臣氏", price: 210 }] },
+ { brand: "CLIO", name: "Kill Cover 氣墊粉底（連補充裝）", category: "底妝防曬", tier: "value", makeupTag: "氣墊粉底", img: "./clio-kill-cover-cushion.jpg", stores: [{ shop: "My Princess", price: 165 }, { shop: "Sasa", price: 179 }, { shop: "HKTVmall", price: 188 }] },
+ { brand: "Clarins", name: "唇油潤唇膏 Lip Oil Balm", category: "彩妝唇妝", tier: "sephora", makeupTag: "潤唇・光澤", img: "./clarins-lip-oil-balm.jpg", stores: [{ shop: "Sephora", price: 225 }, { shop: "My Princess", price: 192 }, { shop: "Sasa", price: 198 }, { shop: "Salala", price: 205 }] },
+ { brand: "YSL", name: "絕色唇膏 Rouge Pur Couture", category: "彩妝唇妝", tier: "sephora", makeupTag: "絲絨唇膏", img: "./ysl-rouge-pur-couture.png", stores: [{ shop: "Sephora", price: 370 }, { shop: "Salala", price: 265 }, { shop: "Sasa", price: 278 }] },
+ { brand: "YSL", name: "情挑誘光水唇膏 Loveshine", category: "彩妝唇妝", tier: "sephora", makeupTag: "水光唇膏", img: "./ysl-lovshine-pink.jpg", stores: [{ shop: "Sephora", price: 380 }, { shop: "Salala", price: 275 }, { shop: "Sasa", price: 288 }] },
+ { brand: "CHANEL", name: "Rouge Coco 魅惑唇膏", category: "彩妝唇妝", tier: "sephora", makeupTag: "經典唇膏", img: "./chanel-lipstick.jpg", stores: [{ shop: "Salala", price: 298 }, { shop: "Sasa", price: 315 }, { shop: "專櫃", price: 385 }] },
+ { brand: "rom&nd", name: "Juicy Lasting Tint 果汁唇釉", category: "彩妝唇妝", tier: "value", makeupTag: "韓系唇釉", img: "./romand-juicy-lasting-tint.jpg", stores: [{ shop: "My Princess", price: 58 }, { shop: "Donki", price: 65 }, { shop: "Sasa", price: 69 }] },
+ { brand: "Peripera", name: "Ink Mood Glowy 唇釉", category: "彩妝唇妝", tier: "value", makeupTag: "透亮唇釉", img: "./peripera-lip-tint.jpg", stores: [{ shop: "My Princess", price: 62 }, { shop: "Donki", price: 68 }, { shop: "Sasa", price: 75 }] },
+ { brand: "JMsolution", name: "急救補水黑臻面膜 10片/盒", category: "面膜", tier: "value", makeupTag: "急救補水", img: "./jmsolution-honey-mask.jpg", stores: [{ shop: "My Princess", price: 48 }, { shop: "Salala", price: 52 }, { shop: "Sasa", price: 58 }] },
+ { brand: "VT Cosmetics", name: "CICA 老虎微晶精華面膜 10片", category: "面膜", tier: "value", makeupTag: "舒緩鎮靜", img: "./vt-cica-mask.jpg", stores: [{ shop: "My Princess", price: 78 }, { shop: "Sasa", price: 88 }, { shop: "Donki", price: 92 }] },
+ { brand: "MARO", name: "頭皮控油去屑洗髮水 480ml", category: "洗髮護髮", tier: "value", makeupTag: "控油去屑", img: "./maro-scalp-control.jpg", stores: [{ shop: "Donki", price: 108 }, { shop: "萬寧", price: 119 }, { shop: "屈臣氏", price: 125 }] },
+ { brand: "BOTANIST", name: "輕感順滑洗髮水 460ml", category: "洗髮護髮", tier: "value", makeupTag: "植物洗護", img: "./botanist-smooth-shampoo.jpg", stores: [{ shop: "Donki", price: 99 }, { shop: "HKTVmall", price: 105 }, { shop: "萬寧", price: 112 }] },
+ { brand: "&be", name: "Color Shampoo (C.Pink)", category: "洗髮護髮", tier: "value", makeupTag: "日本沙龍洗護", img: "./andbe-color-shampoo-pink.jpg", stores: [{ shop: "Donki", price: 158 }, { shop: "HKTVmall", price: 168 }] },
+ { brand: "&be", name: "Stand Up 洗護造型套裝", category: "洗髮護髮", tier: "value", makeupTag: "洗護套裝", img: "./andbe-standup-set.jpg", stores: [{ shop: "Donki", price: 238 }, { shop: "HKTVmall", price: 258 }] },
+ { brand: "Fino", name: "高效滲透護髮膜 230g", category: "洗髮護髮", tier: "value", makeupTag: "修護髮膜", img: "./fino-hair-mask.jpg", stores: [{ shop: "My Princess", price: 42 }, { shop: "Donki", price: 45 }, { shop: "萬寧", price: 55 }] },
+ { brand: "Cetaphil", name: "舒特膚溫和清爽沐浴露 1L", category: "身體沐浴", tier: "value", makeupTag: "溫和低敏", img: "./cetaphil-body-wash.jpg", stores: [{ shop: "HKTVmall", price: 109 }, { shop: "萬寧", price: 118 }, { shop: "屈臣氏", price: 122 }] },
+ { brand: "Diane", name: "Protect 亮白沐浴露 750ml", category: "身體沐浴", tier: "value", makeupTag: "日系沐浴", img: "./diane-body-wash.jpg", stores: [{ shop: "Donki", price: 58 }, { shop: "萬寧", price: 65 }, { shop: "屈臣氏", price: 68 }] },
+ { brand: "ON THE BODY", name: "甜蜜愛戀香水沐浴露 900g", category: "身體沐浴", tier: "value", makeupTag: "香氛沐浴", img: "./onthebody-perfume-wash.jpg", stores: [{ shop: "My Princess", price: 45 }, { shop: "HKTVmall", price: 49 }, { shop: "屈臣氏", price: 55 }] },
+ { brand: "L'Occitane", name: "櫻花沐浴啫喱 250ml", category: "身體沐浴", tier: "sephora", makeupTag: "花香沐浴", img: "./loccitane-cherry-shower.jpg", stores: [{ shop: "Salala", price: 142 }, { shop: "Sasa", price: 148 }, { shop: "專櫃", price: 190 }] },
+ { brand: "Diptyque", name: "Do Son 杜桑淡香水 EDT 100ml", category: "香水香氛", tier: "sephora", makeupTag: "沙龍香氛 100ml", img: "./diptyque-doson-100ml.jpg", stores: [{ shop: "Salala", price: 980 }, { shop: "Sasa", price: 1050 }, { shop: "專櫃", price: 1420 }] },
+ { brand: "Jo Malone", name: "英國梨與小蒼蘭香水 100ml", category: "香水香氛", tier: "sephora", makeupTag: "古龍水 100ml", img: "./jomalone-english-pear-100ml.jpg", stores: [{ shop: "Salala", price: 860 }, { shop: "Sasa", price: 920 }, { shop: "專櫃", price: 1365 }] }
+ ];
+ function loadState() {
+ try { const raw = localStorage.getItem(STORAGE_KEY); if (raw) { const p = JSON.parse(raw); return { products: Array.isArray(p.products) && p.products.length ? p.products : JSON.parse(JSON.stringify(DEFAULT_PRODUCTS)), member: p.member || null, region: p.region || "all" }; } } catch (e) {}
+ return { products: JSON.parse(JSON.stringify(DEFAULT_PRODUCTS)), member: null, region: "all" };
+ }
+ function saveState() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+ let state = loadState(), currentCategory = "全部", isAdminLoggedIn = false;
+ function init() { document.getElementById("regionSelect").value = state.region; document.getElementById("branchLabel").textContent = REGION_LABELS[state.region] || "全港分店"; updateMemberUI(); renderProducts(); }
+ function changeRegion(val) { state.region = val; saveState(); document.getElementById("branchLabel").textContent = REGION_LABELS[val] || "全港分店"; renderProducts(); }
+ function setCategory(cat, btn) { currentCategory = cat; document.querySelectorAll(".tab").forEach(t => t.classList.remove("active")); btn.classList.add("active"); renderProducts(); }
+ function getLowest(p) { return Math.min(...p.stores.map(s => Number(s.price))); }
+ function getHighest(p) { return Math.max(...p.stores.map(s => Number(s.price))); }
+ function renderProducts() {
+ const q = document.getElementById("searchInput").value.trim().toLowerCase();
+ const tier = document.getElementById("tierSelect").value;
+ const sortMode = document.getElementById("sortSelect").value;
+ let list = state.products.filter(p => (currentCategory === "全部" || p.category === currentCategory) && (tier === "all" || p.tier === tier) && (!q || p.name.toLowerCase().includes(q) || p.brand.toLowerCase().includes(q) || p.category.toLowerCase().includes(q) || (p.makeupTag || "").toLowerCase().includes(q)));
+ if (sortMode === "low") list.sort((a, b) => getLowest(a) - getLowest(b));
+ else if (sortMode === "high") list.sort((a, b) => getLowest(b) - getLowest(a));
+ else if (sortMode === "saving") list.sort((a, b) => (getHighest(b) - getLowest(b)) - (getHighest(a) - getLowest(a)));
+ document.getElementById("countTitle").textContent = `${currentCategory}商品（${list.length} 件）`;
+ document.getElementById("productGrid").innerHTML = list.map(p => {
+ const sorted = [...p.stores].sort((a, b) => a.price - b.price);
+ const low = sorted[0], high = sorted[sorted.length - 1], saving = high.price - low.price;
+ return `<article class="card"><div class="img-wrap"><span class="tier-badge ${p.tier === "value" ? "value" : ""}">${p.tier === "sephora" ? "Sephora / 專櫃" : "連鎖 / 開架"}</span><img src="${p.img}" alt="${p.brand} ${p.name}" loading="lazy" onerror="handleImgError(this, '${(p.img || "").replace(/'/g, "")}')" /></div><div class="card-body"><div class="meta-row"><span class="brand">${p.brand}</span><span class="badge">${p.category}</span></div><div class="name">${p.name}</div>${p.makeupTag ? `<div class="sub-tag">${p.makeupTag}</div>` : ""}<div class="prices">${sorted.map(s => `<div class="price-row ${s.shop === "Sephora" ? "sephora" : ""}"><span>${s.shop}</span><span>HK$${s.price}</span></div>`).join("")}</div><div class="lowest"><span class="lowest-price">HK$${low.price}</span><span class="shop-tag">${low.shop} 最抵</span></div>${saving > 0 ? `<div class="saving-tag">最高慳 HK$${saving}</div>` : ""}</div></article>`;
+ }).join("");
+ }
+ function openMemberModal() { updateMemberUI(); document.getElementById("memberModal").classList.add("open"); }
+ function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+ function saveMember(e) { e.preventDefault(); state.member = { name: document.getElementById("memberName").value.trim(), contact: document.getElementById("memberContact").value.trim(), branch: document.getElementById("memberBranch").value, joinedAt: new Date().toISOString().slice(0, 10) }; state.region = state.member.branch; saveState(); document.getElementById("regionSelect").value = state.region; document.getElementById("branchLabel").textContent = REGION_LABELS[state.region]; updateMemberUI(); closeModal("memberModal"); }
+ function logoutMember() { state.member = null; saveState(); updateMemberUI(); }
+ function updateMemberUI() {
+ const btn = document.getElementById("memberBtn"), bannerTitle = document.getElementById("memberBannerTitle"), bannerDesc = document.getElementById("memberBannerDesc"), bannerBtn = document.getElementById("memberBannerBtn"), loggedInView = document.getElementById("memberLoggedInView"), form = document.getElementById("memberForm");
+ if (state.member) { btn.textContent = `會員：${state.member.name}`; bannerTitle.textContent = `歡迎返嚟，${state.member.name}！`; bannerDesc.textContent = `常去分店：${REGION_LABELS[state.member.branch] || state.member.branch} · 加入日期：${state.member.joinedAt}`; bannerBtn.textContent = "管理會員"; loggedInView.style.display = "block"; form.style.display = "none"; document.getElementById("memberStatusText").innerHTML = `已登入 Sasa × PriceHK 會員：<strong>${state.member.name}</strong><br>聯絡：${state.member.contact}<br>常去分店：${REGION_LABELS[state.member.branch] || state.member.branch}`; }
+ else { btn.textContent = "加入會員"; bannerTitle.textContent = "Sasa 莎莎 × PriceHK 會員計劃"; bannerDesc.textContent = "立即免費註冊或登入會員，紀錄常去分店、解鎖會員專屬格價提示"; bannerBtn.textContent = "Sasa Join Member / 登入"; loggedInView.style.display = "none"; form.style.display = "block"; }
+ }
+ function openAdminModal() { document.getElementById("adminModal").classList.add("open"); if (isAdminLoggedIn) { document.getElementById("adminAuthView").style.display = "none"; document.getElementById("adminPanelView").style.display = "block"; renderAdminList(); } }
+ function loginAdmin() { if (document.getElementById("adminPwd").value.trim() === ADMIN_PWD) { isAdminLoggedIn = true; document.getElementById("adminAuthView").style.display = "none"; document.getElementById("adminPanelView").style.display = "block"; renderAdminList(); } else alert("密碼錯誤"); }
+ function renderAdminList() { document.getElementById("adminCount").textContent = state.products.length; document.getElementById("adminList").innerHTML = state.products.map((p, idx) => `<div class="admin-item"><div><strong>${p.brand}</strong> ${p.name}<br><span style="color:#6b7280;">${p.category} · ${p.img || "無圖"}</span></div><div style="display:flex; gap:4px;"><button class="btn btn-outline btn-sm" onclick="editSku(${idx})">編輯</button><button class="btn btn-danger btn-sm" onclick="deleteSku(${idx})">刪除</button></div></div>`).join(""); }
+ function saveSku(e) { e.preventDefault(); const idx = parseInt(document.getElementById("editIndex").value, 10); const stores = document.getElementById("skuStores").value.split("\n").map(l => l.trim()).filter(Boolean).map(l => { const [shop, price] = l.split(","); return { shop: (shop || "").trim(), price: Number((price || "0").trim()) }; }).filter(s => s.shop && !Number.isNaN(s.price)); if (!stores.length) return alert("請輸入至少一間商戶及價格"); const item = { brand: document.getElementById("skuBrand").value.trim(), name: document.getElementById("skuName").value.trim(), category: document.getElementById("skuCategory").value, tier: document.getElementById("skuTier").value, img: document.getElementById("skuImg").value.trim(), stores }; if (idx >= 0) state.products[idx] = item; else state.products.unshift(item); saveState(); resetSkuForm(); renderAdminList(); renderProducts(); }
+ function editSku(idx) { const p = state.products[idx]; document.getElementById("editIndex").value = String(idx); document.getElementById("skuBrand").value = p.brand; document.getElementById("skuName").value = p.name; document.getElementById("skuCategory").value = p.category; document.getElementById("skuTier").value = p.tier || "sephora"; document.getElementById("skuImg").value = p.img || ""; document.getElementById("skuStores").value = p.stores.map(s => `${s.shop},${s.price}`).join("\n"); document.getElementById("skuSubmitBtn").textContent = "更新 SKU"; }
+ function deleteSku(idx) { if (!confirm("確定刪除此商品？")) return; state.products.splice(idx, 1); saveState(); renderAdminList(); renderProducts(); }
+ function resetSkuForm() { document.getElementById("skuForm").reset(); document.getElementById("editIndex").value = "-1"; document.getElementById("skuSubmitBtn").textContent = "新增 SKU"; }
+ function resetDefaultSkus() { if (!confirm("確定重設為預設 29 款商品？")) return; state.products = JSON.parse(JSON.stringify(DEFAULT_PRODUCTS)); saveState(); renderAdminList(); renderProducts(); }
+ function handleImgError(imgEl, label) { imgEl.style.display = "none"; if (imgEl.parentElement && !imgEl.parentElement.querySelector(".img-fallback")) { const div = document.createElement("div"); div.className = "img-fallback"; div.style.cssText = "font-size:11px;color:#9ca3af;text-align:center;padding:8px;word-break:break-all;"; div.textContent = "待上載圖片"; if (label) { div.appendChild(document.createElement("br")); div.appendChild(document.createTextNode(label)); } imgEl.parentElement.appendChild(div); } }
+ init();
+ </script>
 </body>
 </html>
