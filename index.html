@@ -321,8 +321,33 @@
     paginationEl.addEventListener("click", e => { const b = e.target.closest("[data-page]"); if (!b || b.disabled) return; currentPage = Number(b.dataset.page); render(); window.scrollTo({ top: 0, behavior: "smooth" }); });
     memberBtnEl.addEventListener("click", () => memberModalEl.classList.add("open"));
     document.getElementById("closeMember").addEventListener("click", () => memberModalEl.classList.remove("open"));
-    document.getElementById("memberForm").addEventListener("submit", e => { e.preventDefault(); const profile = { name: document.getElementById("mName").value.trim(), email: document.getElementById("mEmail").value.trim(), tier: document.getElementById("mTier").value }; localStorage.setItem(MEMBER_KEY, JSON.stringify(profile)); syncMemberUI(); render(); memberModalEl.classList.remove("open"); showToast(`已啟用${profile.tier}`); });
-    adminBtnEl.addEventListener("click", () => document.getElementById("adminModal").classList.add("open"));
+    document.getElementById("memberForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const profile = {
+    name: document.getElementById("mName").value.trim(),
+    email: document.getElementById("mEmail").value.trim(),
+    tier: document.getElementById("mTier").value
+  };
+  localStorage.setItem(MEMBER_KEY, JSON.stringify(profile));
+  syncMemberUI();
+  render();
+  memberModalEl.classList.remove("open");
+  showToast(`已啟用${profile.tier}`);
+
+  try {
+    await fetch(API_URL, {
+      method: "POST",
+      mode: "no-cors",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({
+        action: "register_member",
+        name: profile.name,
+        email: profile.email,
+        tier: profile.tier
+      })
+    });
+  } catch {}
+});
     document.getElementById("closeAdmin").addEventListener("click", () => document.getElementById("adminModal").classList.remove("open"));
     document.getElementById("cartBtn").addEventListener("click", () => { document.getElementById("cartItems").innerHTML = cart.length ? cart.map(c => `<div style="padding:8px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;"><span>${c.name}（${c.shop}）</span><strong>HK$${c.price}</strong></div>`).join("") : `<p style="color:var(--muted);">清單暫時係空嘅。</p>`; document.getElementById("cartModal").classList.add("open"); });
     document.getElementById("closeCart").addEventListener("click", () => document.getElementById("cartModal").classList.remove("open"));
