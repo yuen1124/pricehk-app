@@ -103,7 +103,7 @@
     <div class="meta-bar">
       <span id="statusText">正在同步最新價錢...</span>
       <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;">
-        <input id="memberOnly" type="checkbox" /> 優先顯示會員／尊貴價
+        <input id="memberOnly" type="checkbox" /> 優先顯示會員
       </label>
       <span id="countText"></span>
     </div>
@@ -321,7 +321,42 @@
       const sh = e.target.closest("[data-shop]"); if (sh) { const [pid, idx] = sh.dataset.shop.split("::"); selectedShopByPid[pid] = Number(idx); render(); return; }
       const a = e.target.closest("[data-add]"); if (a) { const p = allProducts.find(x => x.pid === a.dataset.add); if (!p) return; const o = p.offers[selectedShopByPid[p.pid] ?? 0] || p.offers[0]; cart.push({ name: p.name, shop: o ? o.shop : "待定", price: o ? o.price : 0 }); document.getElementById("cartCount").textContent = cart.length; showToast(`已加入清單：${p.brand}`); }
     });
-    paginationEl.addEventListener("click", e => { const b = e.target.closest("[data-page]"); if (!b || b.disabled) return; currentPage = Number(b.dataset.page); render(); window.scrollTo({ top: 0, behavior: "smooth" }); });
+   document.getElementById("memberForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const profile = {
+    name: document.getElementById("mName").value.trim(),
+    email: document.getElementById("mEmail").value.trim(),
+    tier: "會員價"
+  };
+  localStorage.setItem(MEMBER_KEY, JSON.stringify(profile));
+  syncMemberUI();
+  render();
+  memberModalEl.classList.remove("open");
+  showToast("已啟用會員價");
+
+  try {
+    await fetch(API_URL, {
+      method: "POST",
+      mode: "no-cors",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({
+        action: "register_member",
+        name: profile.name,
+        email: profile.email,
+        tier: profile.tier
+      })
+    });
+  } catch {}
+});
+
+document.getElementById("logoutMember").addEventListener("click", () => {
+  localStorage.removeItem(MEMBER_KEY);
+  document.getElementById("memberForm").reset();
+  syncMemberUI();
+  render();
+  memberModalEl.classList.remove("open");
+  showToast("已登出會員");
+});
     memberBtnEl.addEventListener("click", () => memberModalEl.classList.add("open"));
     document.getElementById("closeMember").addEventListener("click", () => memberModalEl.classList.remove("open"));
     document.getElementById("memberForm").addEventListener("submit", async e => {
