@@ -1,272 +1,381 @@
 <!DOCTYPE html>
-<html lang="zh-HK">
+<html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PriceHK 港價 — 實時美妝藥妝比價</title>
+  <title>PriceHK 港價 — 實時美妝藥妝格價</title>
   <style>
     :root {
-      --bg: #f6f7fb;
+      --bg: #f6f7f9;
       --card: #ffffff;
-      --text: #18181b;
+      --text: #111827;
       --muted: #6b7280;
+      --line: #e5e7eb;
       --primary: #e11d48;
-      --primary-soft: #fff1f2;
-      --green: #059669;
-      --green-soft: #ecfdf5;
-      --border: #e5e7eb;
+      --best-bg: #ecfdf5;
+      --best-text: #047857;
+      --best-border: #a7f3d0;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    * { box-sizing: border-box; }
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "PingFang HK", "Noto Sans TC", sans-serif;
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang HK", "Noto Sans TC", sans-serif;
       background: var(--bg);
       color: var(--text);
-      line-height: 1.5;
-      padding-bottom: 48px;
     }
     header {
-      background: linear-gradient(135deg, #18181b 0%, #27272a 100%);
+      background: #111827;
       color: #fff;
-      padding: 28px 16px 24px;
+      padding: 24px 16px;
       text-align: center;
     }
-    header h1 { font-size: 26px; font-weight: 800; letter-spacing: 0.5px; }
-    header p { color: #d4d4d8; font-size: 14px; margin-top: 6px; }
-    .container { max-width: 960px; margin: 0 auto; padding: 0 16px; }
+    header h1 { margin: 0 0 6px; font-size: 1.6rem; }
+    header p { margin: 0; color: #d1d5db; font-size: 0.92rem; }
+    .container { max-width: 1120px; margin: 0 auto; padding: 20px 16px 48px; }
     .toolbar {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px;
-      margin: -18px auto 18px;
       display: flex;
       flex-wrap: wrap;
       gap: 10px;
       align-items: center;
-      box-shadow: 0 6px 20px rgba(0,0,0,0.06);
+      background: var(--card);
+      padding: 14px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      margin-bottom: 14px;
     }
-    .search-input {
-      flex: 1 1 220px;
-      padding: 10px 14px;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      font-size: 15px;
-      outline: none;
+    .toolbar input[type="search"] {
+      flex: 1 1 240px;
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      font-size: 0.95rem;
     }
-    .search-input:focus { border-color: var(--primary); }
-    .toggle-label {
-      display: flex;
+    .toolbar label {
+      display: inline-flex;
       align-items: center;
       gap: 6px;
-      font-size: 14px;
-      color: var(--muted);
+      font-size: 0.92rem;
       cursor: pointer;
-      user-select: none;
-      white-space: nowrap;
     }
-    .btn-refresh {
-      background: var(--text);
-      color: #fff;
-      border: none;
-      border-radius: 10px;
+    .btn {
       padding: 10px 14px;
-      font-size: 14px;
-      font-weight: 600;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #111827;
+      color: #fff;
+      font-size: 0.9rem;
       cursor: pointer;
     }
-    .btn-refresh:hover { opacity: 0.9; }
-    .status-bar {
-      font-size: 13px;
-      color: var(--muted);
-      margin-bottom: 14px;
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .btn.secondary { background: #fff; color: var(--text); }
+    .btn.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .meta {
       display: flex;
       justify-content: space-between;
       flex-wrap: wrap;
-      gap: 6px;
+      gap: 8px;
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin-bottom: 14px;
     }
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
-      gap: 14px;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 16px;
     }
     .card {
       background: var(--card);
-      border: 1px solid var(--border);
+      border: 1px solid var(--line);
       border-radius: 14px;
       padding: 16px;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.03);
       display: flex;
       flex-direction: column;
       gap: 10px;
     }
-    .pid {
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--muted);
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
+    .thumb-wrap {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      background: #f9fafb;
+      border-radius: 10px;
+      border: 1px solid #f1f5f9;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
     }
-    .pname { font-size: 16px; font-weight: 700; color: var(--text); }
-    .price-list { list-style: none; display: flex; flex-direction: column; gap: 8px; }
-    .price-row {
+    .thumb-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      padding: 8px;
+    }
+    .thumb-placeholder {
+      font-size: 0.82rem;
+      color: #9ca3af;
+    }
+    .pid { font-size: 0.78rem; color: var(--muted); font-weight: 700; letter-spacing: 0.04em; }
+    .pname { font-size: 1.04rem; font-weight: 700; line-height: 1.35; }
+    .offers { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 6px; }
+    .offer {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 9px 11px;
-      border-radius: 10px;
-      background: #f9fafb;
-      border: 1px solid transparent;
-      font-size: 14px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      font-size: 0.92rem;
     }
-    .price-row.best {
-      background: var(--green-soft);
-      border-color: #a7f3d0;
-    }
-    .shop-wrap { display: flex; align-items: center; gap: 6px; }
-    .badge {
-      background: var(--green);
-      color: #fff;
-      font-size: 11px;
+    .offer.best {
+      background: var(--best-bg);
+      border-color: var(--best-border);
+      color: var(--best-text);
       font-weight: 700;
-      padding: 2px 6px;
-      border-radius: 6px;
     }
-    .amount { font-weight: 800; font-size: 15px; }
-    .price-row.best .amount { color: var(--green); }
-    .updated { font-size: 12px; color: var(--muted); margin-top: auto; }
+    .shop-wrap { display: inline-flex; align-items: center; gap: 6px; }
+    .badge {
+      font-size: 0.72rem;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: var(--best-text);
+      color: #fff;
+    }
+    .amount { font-variant-numeric: tabular-nums; }
     .empty-price {
-      font-size: 13px;
-      color: var(--muted);
-      background: #f9fafb;
       padding: 10px;
-      border-radius: 10px;
+      border-radius: 8px;
+      background: #f9fafb;
+      color: var(--muted);
+      font-size: 0.88rem;
       text-align: center;
+    }
+    .updated { font-size: 0.78rem; color: var(--muted); margin-top: auto; }
+    .pagination {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+      margin-top: 24px;
     }
     .error-box {
-      background: var(--primary-soft);
-      color: var(--primary);
-      border: 1px solid #fecdd3;
-      padding: 14px;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #991b1b;
+      padding: 16px;
       border-radius: 12px;
-      font-size: 14px;
-      text-align: center;
+      line-height: 1.6;
     }
-    .loading { text-align: center; color: var(--muted); padding: 40px 0; font-size: 15px; }
   </style>
 </head>
 <body>
-
   <header>
     <h1>PriceHK 港價</h1>
     <p>全港美妝藥妝實時格價 · 數據同步自 Google Sheets</p>
   </header>
 
   <main class="container">
-    <div class="toolbar">
-      <input type="text" id="searchInput" class="search-input" placeholder="搜尋產品名稱、品牌或店舖（例如 SK-II、Salala）..." />
-      <label class="toggle-label">
-        <input type="checkbox" id="onlyPriced" checked />
+    <section class="toolbar">
+      <input id="searchInput" type="search" placeholder="搜尋產品名稱、品牌或店舖（例如 SK-II、Salala）..." />
+      <label>
+        <input id="onlyPriced" type="checkbox" checked />
         只顯示已有報價
       </label>
-      <button id="refreshBtn" class="btn-refresh">重新整理</button>
-    </div>
+      <button id="refreshBtn" class="btn" type="button">重新整理</button>
+    </section>
 
-    <div class="status-bar">
+    <div class="meta">
       <span id="statusText">正在載入最新價錢...</span>
       <span id="countText"></span>
     </div>
 
-    <div id="content">
-      <div class="loading">讀取中，請稍候...</div>
-    </div>
+    <section id="content">
+      <div class="empty-price">讀取中，請稍候...</div>
+    </section>
+
+    <nav id="pagination" class="pagination" aria-label="分頁導覽"></nav>
   </main>
 
   <script>
-    // 請喺下面貼上你 Apps Script 部署嘅 /exec 網址
     const API_URL = "https://script.google.com/macros/s/AKfycbxAmeQWHuuZvwJC5-v0x5hT8IoG8YinrL5AkiSG49-ajlCdIfewLKbOM5FzrXn6VY8O/exec";
+    const PAGE_SIZE = 5;
+
+    // 按 repo 根目錄現有圖片檔名對應（未有對應圖片會自動隱藏裂圖）
+    const IMAGE_MAP = {
+      p01: "sk-ii-facial-treatment-essence-230ml.jpg",
+      p02: "estee-lauder-anr-100ml.jpg",
+      p03: "lamer-moisturizing-cream.jpg",
+      p04: "lamer-treatment-lotion.jpg",
+      p05: "lamer-the-concentrate.jpg",
+      p06: "anessa-gold-milk-60ml.jpg",
+      p07: "sofina-primavista-base.jpg",
+      p08: "clio-kill-cover-cushion.jpg",
+      p09: "chanel-lipstick.jpg",
+      p10: "ysl-lovshine-pink.jpg",
+      p11: "ysl-rouge-pur-couture.png",
+      p12: "clarins-lip-oil-balm.jpg",
+      p13: "romand-juicy-lasting-tint.jpg",
+      p14: "peripera-lip-tint.jpg",
+      p15: "diptyque-doson-100ml.jpg",
+      p16: "jomalone-english-pear-100ml.jpg",
+      p17: "hr-black-bandage.jpg",
+      p18: "hr-replasty-set.jpg",
+      p19: "vt-cica-mask.jpg",
+      p20: "jmsolution-honey-mask.jpg",
+      p21: "fino-hair-mask.jpg",
+      p22: "botanist-smooth-shampoo.jpg",
+      p23: "andbe-color-shampoo-pink.jpg",
+      p24: "andbe-standup-set.jpg",
+      p25: "maro-scalp-control.jpg",
+      p26: "cetaphil-body-wash.jpg",
+      p27: "diane-body-wash.jpg",
+      p28: "loccitane-cherry-shower.jpg",
+      p29: "onthebody-perfume-wash.jpg"
+    };
 
     let allProducts = [];
+    let currentPage = 1;
 
     const contentEl = document.getElementById("content");
+    const paginationEl = document.getElementById("pagination");
     const statusTextEl = document.getElementById("statusText");
     const countTextEl = document.getElementById("countText");
     const searchInputEl = document.getElementById("searchInput");
     const onlyPricedEl = document.getElementById("onlyPriced");
     const refreshBtnEl = document.getElementById("refreshBtn");
 
+    function normalizePid(id) {
+      return String(id || "").trim().toLowerCase();
+    }
+
     function groupRows(rows) {
       const map = new Map();
       rows.forEach((row) => {
-        const id = String(row.product_id || "").trim();
+        const rawId = String(row.product_id || "").trim();
+        const id = normalizePid(rawId);
         const name = String(row.product_name || "").trim();
-        if (!id || !name) return; // 略過 p30-p99 等空白預留行
+        if (!id || !name) return;
 
         if (!map.has(id)) {
-          map.set(id, { id, name, offers: [], latestUpdate: "" });
+          map.set(id, { id: id.toUpperCase(), pidKey: id, name, offers: [], latestUpdate: "" });
         }
         const item = map.get(id);
         const shop = String(row.shop_name || "").trim();
         const priceNum = Number(row.price);
-        const updated = String(row.updated_at || "").trim();
-
-        if (shop && !isNaN(priceNum) && priceNum > 0) {
-          item.offers.push({ shop, price: priceNum, updated });
+        if (shop && Number.isFinite(priceNum) && priceNum > 0) {
+          item.offers.push({ shop, price: priceNum });
         }
-        if (updated && updated > item.latestUpdate) {
-          item.latestUpdate = updated;
+        const updatedAt = String(row.updated_at || "").trim();
+        if (updatedAt && updatedAt > item.latestUpdate) {
+          item.latestUpdate = updatedAt;
         }
       });
 
-      // 將每件產品嘅報價由最平排到最貴
-      const result = Array.from(map.values());
-      result.forEach((item) => {
-        item.offers.sort((a, b) => a.price - b.price);
-      });
-      return result;
+      return Array.from(map.values())
+        .sort((a, b) => a.pidKey.localeCompare(b.pidKey, undefined, { numeric: true }))
+        .map((item) => {
+          item.offers.sort((a, b) => a.price - b.price);
+          return item;
+        });
     }
 
-    function render() {
+    function getFilteredProducts() {
       const q = searchInputEl.value.trim().toLowerCase();
       const onlyPriced = onlyPricedEl.checked;
 
-      const filtered = allProducts.filter((p) => {
+      return allProducts.filter((p) => {
         if (onlyPriced && p.offers.length === 0) return false;
         if (!q) return true;
-        const matchProduct = p.name.toLowerCase().includes(q) || p.id.toLowerCase().includes(q);
+        const matchId = p.id.toLowerCase().includes(q);
+        const matchName = p.name.toLowerCase().includes(q);
         const matchShop = p.offers.some((o) => o.shop.toLowerCase().includes(q));
-        return matchProduct || matchShop;
+        return matchId || matchName || matchShop;
       });
+    }
 
-      countTextEl.textContent = `顯示 ${filtered.length} / ${allProducts.length} 款產品`;
+    function renderImageHtml(p) {
+      const file = IMAGE_MAP[p.pidKey];
+      if (!file) {
+        return `<div class="thumb-wrap"><span class="thumb-placeholder">暫無圖片</span></div>`;
+      }
+      const safeSrc = encodeURI(`./${file}`);
+      return `
+        <div class="thumb-wrap">
+          <img
+            src="${safeSrc}"
+            alt="${p.name}"
+            loading="lazy"
+            onerror="this.parentElement.innerHTML='<span class=&quot;thumb-placeholder&quot;>暫無圖片</span>';"
+          />
+        </div>
+      `;
+    }
 
-      if (filtered.length === 0) {
-        contentEl.innerHTML = `<div class="empty-price">搵唔到符合條件嘅產品，可以試吓取消勾選「只顯示已有報價」。</div>`;
+    function renderPagination(totalPages) {
+      if (totalPages <= 1) {
+        paginationEl.innerHTML = "";
         return;
       }
 
-      contentEl.innerHTML = `<div class="grid">${filtered
+      const buttons = [];
+      buttons.push(
+        `<button class="btn secondary" data-page="${currentPage - 1}" ${currentPage === 1 ? "disabled" : ""}>上一頁</button>`
+      );
+
+      for (let i = 1; i <= totalPages; i++) {
+        const start = (i - 1) * PAGE_SIZE + 1;
+        const label = `第 ${i} 頁`;
+        buttons.push(
+          `<button class="btn secondary ${i === currentPage ? "active" : ""}" data-page="${i}" title="第 ${start} 項起">${label}</button>`
+        );
+      }
+
+      buttons.push(
+        `<button class="btn secondary" data-page="${currentPage + 1}" ${currentPage === totalPages ? "disabled" : ""}>下一頁</button>`
+      );
+
+      paginationEl.innerHTML = buttons.join("");
+    }
+
+    function render() {
+      const filtered = getFilteredProducts();
+      const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+      if (currentPage > totalPages) currentPage = totalPages;
+
+      const startIdx = (currentPage - 1) * PAGE_SIZE;
+      const pageItems = filtered.slice(startIdx, startIdx + PAGE_SIZE);
+
+      countTextEl.textContent = `顯示 ${pageItems.length} / ${filtered.length} 款（總共 ${allProducts.length} 款 · 每頁 ${PAGE_SIZE} 件）`;
+
+      if (pageItems.length === 0) {
+        contentEl.innerHTML = `<div class="empty-price">搵唔到符合條件嘅產品，試下取消「只顯示已有報價」或改關鍵字。</div>`;
+        paginationEl.innerHTML = "";
+        return;
+      }
+
+      contentEl.innerHTML = `<div class="grid">${pageItems
         .map((p) => {
-          const offersHtml =
-            p.offers.length > 0
-              ? `<ul class="price-list">${p.offers
-                  .map((o, idx) => {
-                    const isBest = idx === 0;
-                    return `<li class="price-row ${isBest ? "best" : ""}">
-                      <span class="shop-wrap">
-                        <span>${o.shop}</span>
-                        ${isBest ? `<span class="badge">最低</span>` : ""}
-                      </span>
-                      <span class="amount">HK$${o.price.toLocaleString()}</span>
-                    </li>`;
-                  })
-                  .join("")}</ul>`
-              : `<div class="empty-price">暫未有商戶報價，資料更新中</div>`;
+          const minPrice = p.offers.length ? p.offers[0].price : null;
+          const offersHtml = p.offers.length
+            ? `<ul class="offers">${p.offers
+                .map((o) => {
+                  const isBest = o.price === minPrice;
+                  return `<li class="offer ${isBest ? "best" : ""}">
+                    <span class="shop-wrap">
+                      <span>${o.shop}</span>
+                      ${isBest ? `<span class="badge">最低</span>` : ""}
+                    </span>
+                    <span class="amount">HK$${o.price.toLocaleString()}</span>
+                  </li>`;
+                })
+                .join("")}</ul>`
+            : `<div class="empty-price">暫未有商戶報價，資料更新中</div>`;
 
           const updatedHtml = p.latestUpdate
             ? `<div class="updated">最後更新：${p.latestUpdate}</div>`
             : "";
 
           return `<article class="card">
+            ${renderImageHtml(p)}
             <div class="pid">${p.id}</div>
             <div class="pname">${p.name}</div>
             ${offersHtml}
@@ -274,18 +383,13 @@
           </article>`;
         })
         .join("")}</div>`;
+
+      renderPagination(totalPages);
     }
 
     async function fetchLivePrices() {
-      if (API_URL.includes("PASTE_YOUR_APPS_SCRIPT")) {
-        statusTextEl.textContent = "未設定 API 網址";
-        contentEl.innerHTML = `<div class="error-box">請先喺 <code>index.html</code> 填入你嘅 Apps Script <code>/exec</code> 網址。</div>`;
-        return;
-      }
-
       statusTextEl.textContent = "正在同步最新價錢...";
       try {
-        // 最簡潔嘅 GET 請求（不加任何 custom headers，避免觸發 CORS 預檢）
         const res = await fetch(`${API_URL}?t=${Date.now()}`);
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const json = await res.json();
@@ -297,12 +401,26 @@
       } catch (err) {
         statusTextEl.textContent = "同步失敗";
         contentEl.innerHTML = `<div class="error-box">無法讀取最新資料（${err.message}）。請確認 Apps Script 部署權限已設為「所有人（Anyone）」。</div>`;
+        paginationEl.innerHTML = "";
       }
     }
 
-    searchInputEl.addEventListener("input", render);
-    onlyPricedEl.addEventListener("change", render);
+    searchInputEl.addEventListener("input", () => {
+      currentPage = 1;
+      render();
+    });
+    onlyPricedEl.addEventListener("change", () => {
+      currentPage = 1;
+      render();
+    });
     refreshBtnEl.addEventListener("click", fetchLivePrices);
+    paginationEl.addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-page]");
+      if (!btn || btn.disabled) return;
+      currentPage = Number(btn.dataset.page);
+      render();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
 
     fetchLivePrices();
   </script>
