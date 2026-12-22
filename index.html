@@ -120,8 +120,11 @@
       <form id="memberForm">
         <div class="field"><label for="mName">稱呼／姓名</label><input id="mName" required placeholder="例如：ABC" /></div>
         <div class="field"><label for="mEmail">電郵</label><input id="mEmail" type="email" required placeholder="name@example.com" /></div>
-        <div class="field"><label for="mTier">會員級別</label><select id="mTier"><option value="會員價">一般會員</option><option value="尊貴價">尊貴會員</option></select></div>
-        <div style="display:flex;justify-content:flex-end;"><button type="submit" class="btn primary">儲存會員狀態</button></div>
+        <input id="mTier" type="hidden" value="會員價" />
+<div style="display:flex;gap:8px;justify-content:flex-end;">
+  <button id="logoutMember" class="btn" type="button">登出</button>
+  <button type="submit" class="btn primary">儲存會員狀態</button>
+</div>
       </form>
     </div>
   </div>
