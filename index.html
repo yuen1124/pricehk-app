@@ -1,81 +1,346 @@
-const SHEET_NAMES = ["prices", "Sheet1", "報價", "PriceHK"];
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PriceHK 港價 — HK Beauty & Daily Compare</title>
+  <style>
+    :root {
+      --bg: #f5f4f2; --card: #ffffff; --text: #18181b; --muted: #71717a;
+      --line: #e4e4e7; --brand: #ea580c; --brand-soft: #fff7ed;
+      --green-soft: #ecfdf5; --teal-grad: linear-gradient(135deg, #0f766e 0%, #10b981 100%);
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang HK", "Noto Sans TC", sans-serif; background: var(--bg); color: var(--text); padding-bottom: 64px; }
+    .topbar { position: sticky; top: 0; z-index: 30; background: rgba(255,255,255,0.96); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+    .topbar-inner { max-width: 960px; margin: 0 auto; padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .brand-lockup { display: flex; align-items: center; gap: 10px; }
+    .brand-badge { width: 40px; height: 40px; border-radius: 12px; background: var(--brand); color: #fff; font-weight: 800; font-size: 1.15rem; display: grid; place-items: center; }
+    .brand-title { font-weight: 800; font-size: 1.15rem; line-height: 1.1; }
+    .brand-sub { font-size: 0.7rem; letter-spacing: 0.08em; color: var(--muted); font-weight: 700; }
+    .top-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn { border: 1px solid var(--line); background: #fff; color: var(--text); padding: 8px 13px; border-radius: 999px; font-size: 0.86rem; font-weight: 700; cursor: pointer; white-space: nowrap; }
+    .btn.primary { background: var(--brand); border-color: var(--brand); color: #fff; }
+    .btn.dark { background: #18181b; border-color: #18181b; color: #fff; }
+    .btn.active { background: #18181b; border-color: #18181b; color: #fff; }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .hidden { display: none !important; }
+    .container { max-width: 960px; margin: 0 auto; padding: 14px 16px 0; }
+    .search-row { display: flex; gap: 8px; margin-bottom: 12px; }
+    .search-box { flex: 1; display: flex; align-items: center; background: #fff; border: 1.5px solid var(--line); border-radius: 14px; overflow: hidden; }
+    .search-box input { flex: 1; border: 0; outline: 0; padding: 12px 14px; font-size: 0.95rem; background: transparent; }
+    .search-btn { border: 0; background: var(--brand); color: #fff; font-weight: 800; padding: 0 18px; height: 46px; cursor: pointer; font-size: 0.92rem; }
+    .pill-strip { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 8px; scrollbar-width: none; }
+    .pill-strip::-webkit-scrollbar { display: none; }
+    .pill { border: 1px solid var(--line); background: #fff; color: var(--text); padding: 7px 14px; border-radius: 999px; font-size: 0.86rem; font-weight: 700; cursor: pointer; white-space: nowrap; }
+    .pill.active.cat { background: var(--brand); border-color: var(--brand); color: #fff; }
+    .pill.active.dist { background: #18181b; border-color: #18181b; color: #fff; }
+    .meta-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; font-size: 0.84rem; color: var(--muted); margin: 8px 0 14px; }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 16px; margin-bottom: 16px; box-shadow: 0 2px 10px rgba(0,0,0,0.03); }
+    .hero-banner { position: relative; border-radius: 16px; background: var(--teal-grad); color: #fff; padding: 16px; min-height: 156px; display: flex; flex-direction: column; justify-content: space-between; overflow: hidden; }
+    .hero-bg-img { position: absolute; right: 12px; bottom: 8px; width: 118px; height: 118px; object-fit: contain; border-radius: 12px; background: rgba(255,255,255,0.92); padding: 6px; box-shadow: 0 6px 18px rgba(0,0,0,0.18); }
+    .hero-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; z-index: 1; }
+    .tag-dark { background: rgba(15,23,42,0.55); color: #fff; font-size: 0.78rem; font-weight: 700; padding: 5px 10px; border-radius: 999px; }
+    .tag-save { background: rgba(255,255,255,0.94); color: #065f46; font-size: 0.8rem; font-weight: 800; padding: 5px 10px; border-radius: 999px; }
+    .hero-bottom { display: flex; justify-content: space-between; align-items: flex-end; gap: 10px; z-index: 1; padding-right: 126px; }
+    .hero-brand { font-size: 0.92rem; font-weight: 700; opacity: 0.95; }
+    .sold-pill { background: rgba(15,23,42,0.6); color: #fff; font-size: 0.78rem; font-weight: 700; padding: 5px 10px; border-radius: 999px; white-space: nowrap; }
+    .card-title { font-size: 1.2rem; font-weight: 800; margin: 14px 0 10px; line-height: 1.3; }
+    .spec-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .spec-chip { border: 1.5px solid var(--line); background: #fff; color: var(--text); padding: 6px 12px; border-radius: 10px; font-size: 0.84rem; font-weight: 700; cursor: pointer; }
+    .spec-chip.active { border-color: var(--brand); color: var(--brand); background: var(--brand-soft); }
+    .price-strip { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 0 14px; border-bottom: 1px solid #f1f5f9; }
+    .orig-price { font-size: 0.86rem; color: var(--muted); text-decoration: line-through; }
+    .main-price { font-size: 1.55rem; font-weight: 900; color: var(--brand); font-variant-numeric: tabular-nums; }
+    .add-btn { background: var(--brand); color: #fff; border: 0; border-radius: 12px; padding: 11px 18px; font-weight: 800; font-size: 0.92rem; cursor: pointer; }
+    .shops-label { font-size: 0.86rem; font-weight: 700; color: var(--muted); margin: 12px 0 8px; }
+    .shop-card { border: 1.5px solid var(--line); border-radius: 14px; padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 8px; cursor: pointer; background: #fff; }
+    .shop-card.best { border-color: #34d399; background: var(--green-soft); }
+    .shop-card.selected { outline: 2px solid var(--brand); }
+    .shop-name { font-weight: 800; font-size: 0.98rem; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .dist-tag { font-size: 0.78rem; color: var(--muted); font-weight: 600; }
+    .best-badge { background: #a7f3d0; color: #065f46; font-size: 0.72rem; font-weight: 800; padding: 2px 7px; border-radius: 6px; }
+    .member-badge { background: #ffedd5; color: #9a3412; font-size: 0.72rem; font-weight: 800; padding: 2px 7px; border-radius: 6px; }
+    .shop-sub { font-size: 0.8rem; color: var(--muted); margin-top: 3px; }
+    .shop-price { font-size: 1.25rem; font-weight: 900; color: var(--brand); font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .pagination { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 20px; }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 60; display: none; align-items: center; justify-content: center; padding: 16px; }
+    .modal-backdrop.open { display: flex; }
+    .modal { width: 100%; max-width: 520px; background: #fff; border-radius: 20px; padding: 20px; max-height: 90vh; overflow-y: auto; }
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 0.84rem; font-weight: 700; margin-bottom: 5px; }
+    .field input, .field select { width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; font-size: 0.94rem; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: #18181b; color: #fff; padding: 10px 16px; border-radius: 999px; font-size: 0.86rem; font-weight: 700; z-index: 80; display: none; }
+    .toast.show { display: block; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-lockup">
+        <div class="brand-badge">港</div>
+        <div>
+          <div class="brand-title">PriceHK 港價</div>
+          <div class="brand-sub">HK BEAUTY &amp; DAILY COMPARE</div>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button id="memberBtn" class="btn" type="button">加入會員</button>
+        <button id="adminBtn" class="btn primary hidden" type="button">後台改價</button>
+        <button id="cartBtn" class="btn dark" type="button">清單 <span id="cartCount">0</span></button>
+      </div>
+    </div>
+  </header>
 
-function getTargetSheet_() {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
-  for (let i = 0; i < SHEET_NAMES.length; i++) {
-    const sh = ss.getSheetByName(SHEET_NAMES[i]);
-    if (sh) return sh;
-  }
-  return ss.getSheets()[0];
-}
+  <main class="container">
+    <div class="search-row">
+      <div class="search-box"><input id="searchInput" type="search" placeholder="搜尋唇膏、氣墊、洗頭水、護髮素..." /></div>
+      <button id="searchBtn" class="search-btn" type="button">格價搜尋</button>
+    </div>
+    <div id="catStrip" class="pill-strip"></div>
+    <div id="distStrip" class="pill-strip"></div>
+    <div class="meta-bar">
+      <span id="statusText">正在同步最新價錢...</span>
+      <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;">
+        <input id="memberOnly" type="checkbox" /> 優先顯示會員／尊貴價
+      </label>
+      <span id="countText"></span>
+    </div>
+    <section id="content"></section>
+    <nav id="pagination" class="pagination"></nav>
+  </main>
 
-function doPost(e) {
-  const lock = LockService.getScriptLock();
-  lock.waitLock(10000);
+  <div id="memberModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <h2 style="margin:0;font-size:1.15rem;">註冊／登入會員</h2>
+        <button id="closeMember" class="btn" type="button">關閉</button>
+      </div>
+      <form id="memberForm">
+        <div class="field"><label for="mName">稱呼／姓名</label><input id="mName" required placeholder="例如：Yuen" /></div>
+        <div class="field"><label for="mEmail">電郵</label><input id="mEmail" type="email" required placeholder="name@example.com" /></div>
+        <div class="field"><label for="mTier">會員級別</label><select id="mTier"><option value="會員價">一般會員</option><option value="尊貴價">尊貴會員</option></select></div>
+        <div style="display:flex;justify-content:flex-end;"><button type="submit" class="btn primary">儲存會員狀態</button></div>
+      </form>
+    </div>
+  </div>
 
-  try {
-    if (!e || !e.postData || !e.postData.contents) {
-      return jsonResponse_({ ok: false, error: "empty_post_body" });
+  <div id="adminModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <h2 style="margin:0;font-size:1.15rem;">後台改價／新增報價</h2>
+        <button id="closeAdmin" class="btn" type="button">關閉</button>
+      </div>
+      <form id="adminForm">
+        <div class="grid-2">
+          <div class="field"><label for="fPid">產品編號</label><select id="fPid"></select></div>
+          <div class="field"><label for="fDistrict">地區</label><select id="fDistrict"><option value="全部香港">全部香港</option><option value="銅鑼灣">銅鑼灣</option><option value="旺角">旺角</option><option value="尖沙咀">尖沙咀</option><option value="沙田">沙田</option><option value="觀塘">觀塘</option></select></div>
+        </div>
+        <div class="field"><label for="fShop">商戶名稱</label><input id="fShop" required placeholder="例如：My Princess、Salala、Sasa、Donki" /></div>
+        <div class="grid-2">
+          <div class="field"><label for="fPrice">成交／會員價 (HK$)</label><input id="fPrice" type="number" step="0.1" min="1" required /></div>
+          <div class="field"><label for="fOrig">原價／正價 (HK$)</label><input id="fOrig" type="number" step="0.1" min="1" /></div>
+        </div>
+        <div class="grid-2">
+          <div class="field"><label for="fSpec">容量／規格</label><input id="fSpec" placeholder="例如：230ml" /></div>
+          <div class="field"><label for="fTier">價格標籤</label><select id="fTier"><option value="會員價">會員價</option><option value="尊貴價">尊貴價</option><option value="一般報價">一般報價</option></select></div>
+        </div>
+        <div style="display:flex;justify-content:flex-end;"><button type="submit" class="btn primary">儲存並同步到 Google Sheets</button></div>
+      </form>
+    </div>
+  </div>
+
+  <div id="cartModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <h2 style="margin:0;font-size:1.15rem;">格價清單</h2>
+        <button id="closeCart" class="btn" type="button">關閉</button>
+      </div>
+      <div id="cartItems"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const API_URL = "https://script.google.com/macros/s/AKfycbxAmeQWHuuZvwJC5-v0x5hT8IoG8YinrL5AkiSG49-ajlCdIfewLKbOM5FzrXn6VY8O/exec";
+    const PAGE_SIZE = 5, MEMBER_KEY = "pricehk_member_v1", DRAFT_KEY = "pricehk_admin_drafts_v1";
+    const CATEGORIES = ["全部", "唇膏", "化妝品", "洗頭水", "護髮素", "精華／面霜", "防曬／香水"];
+    const DISTRICTS = ["全部香港", "銅鑼灣", "旺角", "尖沙咀", "沙田", "觀塘"];
+    const CATALOG = {
+      p01: { name: "SK-II 神仙水護膚精華 230ml", brand: "SK-II", cat: "精華／面霜", specs: ["230ml", "330ml"], orig: 1690, sold: "2,140+" },
+      p02: { name: "Estée Lauder 升級再生基因修復精華 小棕瓶", brand: "Estée Lauder", cat: "精華／面霜", specs: ["100ml", "50ml"], orig: 1380, sold: "1,890+" },
+      p03: { name: "La Mer 修護精萃水", brand: "La Mer", cat: "精華／面霜", specs: ["150ml", "100ml"], orig: 1500, sold: "940+" },
+      p04: { name: "La Mer 極緻修護精華 The Concentrate", brand: "La Mer", cat: "精華／面霜", specs: ["50ml", "30ml"], orig: 4650, sold: "620+" },
+      p05: { name: "La Mer 精華面霜 Crème de la Mer", brand: "La Mer", cat: "精華／面霜", specs: ["60ml", "30ml"], orig: 3325, sold: "1,120+" },
+      p06: { name: "HR 活顏修護舒緩晚霜 黑繃帶", brand: "Helena Rubinstein", cat: "精華／面霜", specs: ["50ml", "100ml"], orig: 3480, sold: "780+" },
+      p07: { name: "HR 黑白繃帶面霜日夜套裝", brand: "Helena Rubinstein", cat: "精華／面霜", specs: ["日夜套裝"], orig: 6200, sold: "410+" },
+      p08: { name: "Anessa 極防水美肌UV乳液 金瓶", brand: "Anessa", cat: "防曬／香水", specs: ["60ml", "90ml"], orig: 239, sold: "5,320+" },
+      p09: { name: "SOFINA Primavista 持久控油底霜", brand: "SOFINA", cat: "化妝品", specs: ["25ml"], orig: 240, sold: "3,410+" },
+      p10: { name: "CLIO Kill Cover 氣墊粉底（連補充裝）", brand: "CLIO", cat: "化妝品", specs: ["連補充裝"], orig: 258, sold: "2,980+" },
+      p11: { name: "Clarins 唇油潤唇膏 Lip Oil Balm", brand: "Clarins", cat: "唇膏", specs: ["標準裝"], orig: 240, sold: "1,760+" },
+      p12: { name: "YSL 絕色唇膏 Rouge Pur Couture", brand: "YSL", cat: "唇膏", specs: ["標準裝"], orig: 370, sold: "1,520+" },
+      p13: { name: "YSL 情挑誘光水唇膏 Loveshine", brand: "YSL", cat: "唇膏", specs: ["標準裝"], orig: 370, sold: "2,450+" },
+      p14: { name: "CHANEL Rouge Coco 魅惑唇膏", brand: "CHANEL", cat: "唇膏", specs: ["3g"], orig: 360, sold: "1,830+" },
+      p15: { name: "rom&nd Juicy Lasting Tint 果汁唇釉", brand: "rom&nd", cat: "唇膏", specs: ["5.5g"], orig: 98, sold: "4,120+" },
+      p16: { name: "Peripera Ink Mood Glowy 唇釉", brand: "Peripera", cat: "唇膏", specs: ["4g"], orig: 88, sold: "3,870+" },
+      p17: { name: "JMsolution 急救補水黑臻面膜", brand: "JMsolution", cat: "精華／面霜", specs: ["10片/盒"], orig: 138, sold: "6,210+" },
+      p18: { name: "VT Cosmetics CICA 老虎微晶精華面膜", brand: "VT", cat: "精華／面霜", specs: ["10片/盒"], orig: 198, sold: "3,650+" },
+      p19: { name: "MARO 頭皮控油去屑洗髮水", brand: "MARO", cat: "洗頭水", specs: ["480ml", "400ml 補充裝"], orig: 128, sold: "4,900+" },
+      p20: { name: "BOTANIST 輕感順滑洗髮水", brand: "BOTANIST", cat: "洗頭水", specs: ["460ml"], orig: 118, sold: "2,740+" },
+      p21: { name: "&be Color Shampoo (C.Pink)", brand: "&be", cat: "洗頭水", specs: ["300ml"], orig: 168, sold: "1,340+" },
+      p22: { name: "&be Stand Up 洗護造型套裝", brand: "&be", cat: "護髮素", specs: ["套裝"], orig: 298, sold: "910+" },
+      p23: { name: "Fino 高效滲透護髮膜", brand: "Fino", cat: "護髮素", specs: ["230g"], orig: 79, sold: "8,400+" },
+      p24: { name: "Cetaphil 舒特膚溫和清爽沐浴露", brand: "Cetaphil", cat: "洗頭水", specs: ["1L"], orig: 199, sold: "3,120+" },
+      p25: { name: "Diane Protect 亮白沐浴露", brand: "Diane", cat: "洗頭水", specs: ["750ml"], orig: 109, sold: "1,650+" },
+      p26: { name: "ON THE BODY 甜蜜愛戀香水沐浴露", brand: "ON THE BODY", cat: "洗頭水", specs: ["900g"], orig: 89, sold: "2,560+" },
+      p27: { name: "L'Occitane 櫻花沐浴啫喱", brand: "L'Occitane", cat: "洗頭水", specs: ["250ml"], orig: 210, sold: "1,290+" },
+      p28: { name: "Diptyque Do Son 杜桑淡香水 EDT", brand: "Diptyque", cat: "防曬／香水", specs: ["100ml"], orig: 1350, sold: "1,040+" },
+      p29: { name: "Jo Malone 英國梨與小蒼蘭香水", brand: "Jo Malone", cat: "防曬／香水", specs: ["100ml"], orig: 1340, sold: "2,690+" }
+    };
+    const IMAGE_MAP = {
+      p01: "sk-ii-facial-treatment-essence-230ml.jpg", p02: "estee-lauder-anr-100ml.jpg", p03: "lamer-treatment-lotion.jpg",
+      p04: "lamer-the-concentrate.jpg", p05: "lamer-moisturizing-cream.jpg", p06: "hr-black-bandage.jpg",
+      p07: "hr-replasty-set.jpg", p08: "anessa-gold-milk-60ml.jpg", p09: "sofina-primavista-base.jpg",
+      p10: "clio-kill-cover-cushion.jpg", p11: "clarins-lip-oil-balm.jpg", p12: "ysl-rouge-pur-couture.png",
+      p13: "ysl-lovshine-pink.jpg", p14: "chanel-lipstick.jpg", p15: "romand-juicy-lasting-tint.jpg",
+      p16: "peripera-lip-tint.jpg", p17: "jmsolution-honey-mask.jpg", p18: "vt-cica-mask.jpg",
+      p19: "maro-scalp-control.jpg", p20: "botanist-smooth-shampoo.jpg", p21: "andbe-color-shampoo-pink.jpg",
+      p22: "andbe-standup-set.jpg", p23: "fino-hair-mask.jpg", p24: "cetaphil-body-wash.jpg",
+      p25: "diane-body-wash.jpg", p26: "onthebody-perfume-wash.jpg", p27: "loccitane-cherry-shower.jpg",
+      p28: "diptyque-doson-100ml.jpg", p29: "jomalone-english-pear-100ml.jpg"
+    };
+    const isAdminMode = new URLSearchParams(window.location.search).get("admin") === "1";
+    let allProducts = [], selectedCat = "全部", selectedDist = "全部香港", selectedSpecs = {}, selectedShopByPid = {}, cart = [], currentPage = 1;
+    const contentEl = document.getElementById("content"), paginationEl = document.getElementById("pagination"), statusTextEl = document.getElementById("statusText"), countTextEl = document.getElementById("countText"), searchInputEl = document.getElementById("searchInput"), memberOnlyEl = document.getElementById("memberOnly"), memberBtnEl = document.getElementById("memberBtn"), memberModalEl = document.getElementById("memberModal"), adminBtnEl = document.getElementById("adminBtn");
+
+    function showToast(msg) { const t = document.getElementById("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(showToast._tm); showToast._tm = setTimeout(() => t.classList.remove("show"), 2600); }
+    function loadDrafts() { try { return JSON.parse(localStorage.getItem(DRAFT_KEY) || "[]"); } catch { return []; } }
+    function saveDraft(row) { const d = loadDrafts(); d.push(row); localStorage.setItem(DRAFT_KEY, JSON.stringify(d)); }
+    function getMemberProfile() { try { return JSON.parse(localStorage.getItem(MEMBER_KEY) || "null"); } catch { return null; } }
+
+    function groupProducts(rows) {
+      const map = new Map();
+      Object.entries(CATALOG).forEach(([pid, meta]) => map.set(pid, { pid, ...meta, offers: [] }));
+      const list = Array.isArray(rows) ? rows : [];
+      [...list, ...loadDrafts()].forEach((r) => {
+        if (!r || typeof r !== "object") return;
+        const pid = String(r.product_id || "").trim().toLowerCase();
+        if (!map.has(pid)) return;
+        const item = map.get(pid), shop = String(r.shop_name || "").trim(), price = Number(r.member_price || r.price);
+        if (!shop || !Number.isFinite(price) || price <= 0) return;
+        item.offers.push({ shop, district: String(r.district || "全部香港").trim(), price, orig: Number(r.orig_price || r.public_price) || item.orig, spec: String(r.spec || item.specs[0] || "").trim(), tier: String(r.price_tier || r.member_tier || "").trim(), updatedAt: String(r.updated_at || "").trim() });
+      });
+      return Array.from(map.values()).map((item) => { item.offers.sort((a, b) => a.price - b.price); return item; });
     }
 
-    const data = JSON.parse(e.postData.contents);
-    const pid = String(data.product_id || "").trim().toLowerCase();
-    const shop = String(data.shop_name || "").trim();
-    const price = Number(data.price);
-
-    if (!pid || !shop || !Number.isFinite(price) || price <= 0) {
-      return jsonResponse_({ ok: false, error: "invalid_payload" });
+    function renderFilterStrips() {
+      document.getElementById("catStrip").innerHTML = CATEGORIES.map(c => `<button class="pill cat ${c === selectedCat ? "active" : ""}" data-cat="${c}">${c}</button>`).join("");
+      document.getElementById("distStrip").innerHTML = DISTRICTS.map(d => `<button class="pill dist ${d === selectedDist ? "active" : ""}" data-dist="${d}">${d}</button>`).join("");
     }
 
-    const sheet = getTargetSheet_();
-    const district = String(data.district || "全部香港").trim();
-    const spec = String(data.spec || "").trim();
-    const tier = String(data.price_tier || data.member_tier || "會員價").trim();
-    const origPrice = Number(data.orig_price || data.public_price) || "";
-    const productName = String(data.product_name || "").trim();
-    const updatedAt = String(data.updated_at || Utilities.formatDate(new Date(), "Asia/Hong_Kong", "yyyy-MM-dd HH:mm")).trim();
-
-    const lastRow = sheet.getLastRow();
-    const lastCol = Math.max(sheet.getLastColumn(), 8);
-    let matchedRow = -1;
-
-    if (lastRow >= 2) {
-      const values = sheet.getRange(2, 1, lastRow - 1, Math.min(lastCol, 8)).getValues();
-      for (let i = 0; i < values.length; i++) {
-        const rowPid = String(values[i][0] || "").trim().toLowerCase();
-        const rowShop = String(values[i][2] || "").trim();
-        const rowDistrict = String(values[i][4] || "全部香港").trim();
-        const rowSpec = String(values[i][5] || "").trim();
-
-        if (rowPid === pid && rowShop === shop && rowDistrict === district && rowSpec === spec) {
-          matchedRow = i + 2;
-          break;
-        }
-      }
+    function getFiltered() {
+      const q = searchInputEl.value.trim().toLowerCase();
+      return allProducts.filter((p) => {
+        if (selectedCat !== "全部" && p.cat !== selectedCat) return false;
+        const offersByDist = selectedDist === "全部香港" ? p.offers : p.offers.filter(o => o.district === selectedDist || o.district === "全部香港");
+        if (selectedDist !== "全部香港" && offersByDist.length === 0) return false;
+        if (!q) return true;
+        return p.pid.includes(q) || p.name.toLowerCase().includes(q) || p.brand.toLowerCase().includes(q) || p.offers.some(o => o.shop.toLowerCase().includes(q));
+      });
     }
 
-    // 欄位對齊：A product_id | B product_name | C shop_name | D price | E district | F spec | G price_tier | H updated_at | I orig_price
-    const rowData = [pid, productName, shop, price, district, spec, tier, updatedAt];
-    if (lastCol >= 9 || origPrice !== "") {
-      rowData.push(origPrice);
+    function render() {
+      const filtered = getFiltered(), totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+      if (currentPage > totalPages) currentPage = totalPages;
+      const items = filtered.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE), member = getMemberProfile();
+      countTextEl.textContent = `顯示 ${items.length} / ${filtered.length} 款（每頁 ${PAGE_SIZE} 件）`;
+      contentEl.innerHTML = items.map((p) => {
+        const visibleOffers = p.offers.filter(o => (selectedDist === "全部香港" || o.district === selectedDist || o.district === "全部香港") && (!memberOnlyEl.checked || /會員|尊貴/.test(o.tier) || p.offers.every(x => !/會員|尊貴/.test(x.tier))));
+        const list = visibleOffers.length ? visibleOffers : p.offers;
+        const bestPrice = list.length ? list[0].price : null;
+        const activeSpec = selectedSpecs[p.pid] || p.specs[0] || "";
+        const activeShopIdx = selectedShopByPid[p.pid] ?? 0;
+        const activeOffer = list[activeShopIdx] || list[0] || null;
+        const displayPrice = activeOffer ? activeOffer.price : null;
+        const origPrice = activeOffer?.orig || p.orig;
+        const savePct = displayPrice && origPrice > displayPrice ? Math.round(((origPrice - displayPrice) / origPrice) * 100) : null;
+        const imgFile = IMAGE_MAP[p.pid];
+        return `<article class="card">
+          <div class="hero-banner">
+            <div class="hero-top"><span class="tag-dark">${p.cat} · ${p.pid.toUpperCase()}</span>${savePct ? `<span class="tag-save">省 ${savePct}%</span>` : ""}</div>
+            <div class="hero-bottom"><div class="hero-brand">${p.brand} · ${p.cat.split("／")[0]}</div><span class="sold-pill">已售 ${p.sold}</span></div>
+            ${imgFile ? `<img class="hero-bg-img" src="./${encodeURI(imgFile)}" alt="${p.name}" loading="lazy" onerror="this.style.display='none'" />` : ""}
+          </div>
+          <div class="card-title">${p.name}</div>
+          <div class="spec-row">${p.specs.map(s => `<button class="spec-chip ${s === activeSpec ? "active" : ""}" data-spec="${p.pid}::${s}">${s}</button>`).join("")}</div>
+          <div class="price-strip">
+            <div><div class="orig-price">原價 HK$${origPrice.toLocaleString()}</div><div class="main-price">${displayPrice ? `HK$${displayPrice.toLocaleString()}` : "待填報價"}</div></div>
+            <button class="add-btn" data-add="${p.pid}">加入清單</button>
+          </div>
+          <div class="shops-label">香港各舖頭價錢（${member ? `${member.name} · ${member.tier}` : "點選商戶查看報價"}）：</div>
+          ${list.length ? list.map((o, idx) => `<div class="shop-card ${o.price === bestPrice ? "best" : ""} ${idx === activeShopIdx ? "selected" : ""}" data-shop="${p.pid}::${idx}"><div><div class="shop-name"><span>${o.shop}</span><span class="dist-tag">${o.district}</span>${o.price === bestPrice ? `<span class="best-badge">最低價</span>` : ""}${o.tier ? `<span class="member-badge">${o.tier}</span>` : ""}</div><div class="shop-sub">${o.spec || activeSpec}${o.updatedAt ? ` · 更新 ${o.updatedAt}` : ""}</div></div><div class="shop-price">HK$${o.price.toLocaleString()}</div></div>`).join("") : `<div style="color:var(--muted);font-size:0.88rem;padding:8px 0;">暫未有報價，資料更新中。</div>`}
+        </article>`;
+      }).join("");
+      paginationEl.innerHTML = totalPages <= 1 ? "" : [`<button class="btn" data-page="${currentPage - 1}" ${currentPage === 1 ? "disabled" : ""}>上一頁</button>`, ...Array.from({ length: totalPages }, (_, i) => i + 1).map(pg => `<button class="btn ${pg === currentPage ? "active" : ""}" data-page="${pg}">第 ${pg} 頁</button>`), `<button class="btn" data-page="${currentPage + 1}" ${currentPage === totalPages ? "disabled" : ""}>下一頁</button>`].join("");
     }
 
-    if (matchedRow > 0) {
-      sheet.getRange(matchedRow, 1, 1, rowData.length).setValues([rowData]);
-      return jsonResponse_({ ok: true, action: "updated", row: matchedRow });
-    } else {
-      sheet.appendRow(rowData);
-      return jsonResponse_({ ok: true, action: "appended", row: sheet.getLastRow() });
+    function syncMemberUI() {
+      const m = getMemberProfile();
+      if (m && m.name) { memberBtnEl.textContent = `${m.name}（${m.tier}）`; memberOnlyEl.checked = true; document.getElementById("mName").value = m.name; document.getElementById("mEmail").value = m.email || ""; document.getElementById("mTier").value = m.tier || "會員價"; }
+      else memberBtnEl.textContent = "加入會員";
     }
-  } catch (err) {
-    return jsonResponse_({ ok: false, error: String(err && err.message ? err.message : err) });
-  } finally {
-    lock.releaseLock();
-  }
-}
 
-function jsonResponse_(obj) {
-  return ContentService
-    .createTextOutput(JSON.stringify(obj))
-    .setMimeType(ContentService.MimeType.JSON);
-}
+    async function fetchPrices() {
+      statusTextEl.textContent = "正在同步 Google Sheets...";
+      const controller = new AbortController(), timer = setTimeout(() => controller.abort(), 8000);
+      try {
+        const res = await fetch(`${API_URL}?t=${Date.now()}`, { signal: controller.signal });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const json = await res.json();
+        allProducts = groupProducts(Array.isArray(json) ? json : (json.data || []));
+        statusTextEl.textContent = `已同步 · ${new Date().toLocaleTimeString("zh-HK")}`;
+      } catch {
+        if (!allProducts.length) allProducts = groupProducts([]);
+        statusTextEl.innerHTML = `已顯示目錄（同步逾時） · <button id="retryBtn" class="btn" style="padding:3px 9px;font-size:0.78rem;" type="button">重試</button>`;
+      } finally { clearTimeout(timer); render(); }
+    }
+
+    function populatePidSelect() { document.getElementById("fPid").innerHTML = Object.entries(CATALOG).map(([pid, m]) => `<option value="${pid}">${pid.toUpperCase()} — ${m.name}</option>`).join(""); }
+    if (isAdminMode) adminBtnEl.classList.remove("hidden");
+
+    document.getElementById("catStrip").addEventListener("click", e => { const b = e.target.closest("[data-cat]"); if (!b) return; selectedCat = b.dataset.cat; currentPage = 1; renderFilterStrips(); render(); });
+    document.getElementById("distStrip").addEventListener("click", e => { const b = e.target.closest("[data-dist]"); if (!b) return; selectedDist = b.dataset.dist; currentPage = 1; renderFilterStrips(); render(); });
+    document.querySelector(".meta-bar").addEventListener("click", e => { if (e.target && e.target.id === "retryBtn") fetchPrices(); });
+    contentEl.addEventListener("click", e => {
+      const s = e.target.closest("[data-spec]"); if (s) { const [pid, sp] = s.dataset.spec.split("::"); selectedSpecs[pid] = sp; render(); return; }
+      const sh = e.target.closest("[data-shop]"); if (sh) { const [pid, idx] = sh.dataset.shop.split("::"); selectedShopByPid[pid] = Number(idx); render(); return; }
+      const a = e.target.closest("[data-add]"); if (a) { const p = allProducts.find(x => x.pid === a.dataset.add); if (!p) return; const o = p.offers[selectedShopByPid[p.pid] ?? 0] || p.offers[0]; cart.push({ name: p.name, shop: o ? o.shop : "待定", price: o ? o.price : 0 }); document.getElementById("cartCount").textContent = cart.length; showToast(`已加入清單：${p.brand}`); }
+    });
+    paginationEl.addEventListener("click", e => { const b = e.target.closest("[data-page]"); if (!b || b.disabled) return; currentPage = Number(b.dataset.page); render(); window.scrollTo({ top: 0, behavior: "smooth" }); });
+    memberBtnEl.addEventListener("click", () => memberModalEl.classList.add("open"));
+    document.getElementById("closeMember").addEventListener("click", () => memberModalEl.classList.remove("open"));
+    document.getElementById("memberForm").addEventListener("submit", e => { e.preventDefault(); const profile = { name: document.getElementById("mName").value.trim(), email: document.getElementById("mEmail").value.trim(), tier: document.getElementById("mTier").value }; localStorage.setItem(MEMBER_KEY, JSON.stringify(profile)); syncMemberUI(); render(); memberModalEl.classList.remove("open"); showToast(`已啟用${profile.tier}`); });
+    adminBtnEl.addEventListener("click", () => document.getElementById("adminModal").classList.add("open"));
+    document.getElementById("closeAdmin").addEventListener("click", () => document.getElementById("adminModal").classList.remove("open"));
+    document.getElementById("cartBtn").addEventListener("click", () => { document.getElementById("cartItems").innerHTML = cart.length ? cart.map(c => `<div style="padding:8px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;"><span>${c.name}（${c.shop}）</span><strong>HK$${c.price}</strong></div>`).join("") : `<p style="color:var(--muted);">清單暫時係空嘅。</p>`; document.getElementById("cartModal").classList.add("open"); });
+    document.getElementById("closeCart").addEventListener("click", () => document.getElementById("cartModal").classList.remove("open"));
+    document.getElementById("adminForm").addEventListener("submit", async e => {
+      e.preventDefault(); const pid = document.getElementById("fPid").value;
+      const payload = { product_id: pid, product_name: CATALOG[pid].name, district: document.getElementById("fDistrict").value, shop_name: document.getElementById("fShop").value.trim(), price: Number(document.getElementById("fPrice").value), orig_price: Number(document.getElementById("fOrig").value) || CATALOG[pid].orig, spec: document.getElementById("fSpec").value.trim() || CATALOG[pid].specs[0], price_tier: document.getElementById("fTier").value, updated_at: new Date().toISOString().slice(0, 10) };
+      saveDraft(payload);
+      allProducts = groupProducts(allProducts.flatMap(p => p.offers.map(o => ({ product_id: p.pid, shop_name: o.shop, district: o.district, price: o.price, orig_price: o.orig, spec: o.spec, price_tier: o.tier, updated_at: o.updatedAt }))));
+      render();
+      try { await fetch(API_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(payload) }); showToast("已送出至 Google Sheets"); }
+      catch { showToast("已存為本機草稿"); }
+      document.getElementById("adminModal").classList.remove("open");
+    });
+    document.getElementById("searchBtn").addEventListener("click", () => { currentPage = 1; render(); });
+    searchInputEl.addEventListener("keydown", e => { if (e.key === "Enter") { currentPage = 1; render(); } });
+    memberOnlyEl.addEventListener("change", () => { currentPage = 1; render(); });
+
+    populatePidSelect(); renderFilterStrips(); syncMemberUI(); allProducts = groupProducts([]); render(); fetchPrices();
+  </script>
+</body>
+</html>
