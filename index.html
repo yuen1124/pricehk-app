@@ -192,7 +192,7 @@
   <div id="toast" class="toast"></div>
 
   <script>
-    const API_URL = "https://script.google.com/macros/s/AKfycbxAmeQWHuuZvwJC5-v0x5hT8IoG8YinrL5AkiSG49-ajlCdIfewLKbOM5FzrXn6VY8O/exec";
+    const API_URL = "[https://script.google.com/macros/s/AKfycbxAmeQWHuuZvwJC5-v0x5hT8IoG8YinrL5AkiSG49-ajlCdIfewLKbOM5FzrXn6VY8O/exec](https://script.google.com/macros/s/AKfycbxAmeQWHuuZvwJC5-v0x5hT8IoG8YinrL5AkiSG49-ajlCdIfewLKbOM5FzrXn6VY8O/exec)";
     const PAGE_SIZE = 5, MEMBER_KEY = "pricehk_member_v1", DRAFT_KEY = "pricehk_admin_drafts_v1";
     const CATEGORIES = ["全部", "唇膏", "化妝品", "洗頭水", "護髮素", "精華／面霜", "防曬／香水"];
     const DISTRICTS = ["全部香港", "銅鑼灣", "旺角", "尖沙咀", "沙田", "觀塘"];
@@ -225,14 +225,13 @@
       p26: { name: "ON THE BODY 甜蜜愛戀香水沐浴露", brand: "ON THE BODY", cat: "洗頭水", specs: ["900g"], orig: 89, sold: "2,560+" },
       p27: { name: "L'Occitane 櫻花沐浴啫喱", brand: "L'Occitane", cat: "洗頭水", specs: ["250ml"], orig: 210, sold: "1,290+" },
       p28: { name: "Diptyque Do Son 杜桑淡香水 EDT", brand: "Diptyque", cat: "防曬／香水", specs: ["100ml"], orig: 1350, sold: "1,040+" },
-      p29: { name: "Jo Malone 英國梨與小蒼蘭香水", brand: "Jo Malone", cat: "防曬／香水", specs: ["100ml"], orig: 1340, sold: "2,690+" }
-    p30: { name: "Armani Luminous Silk 柔亮自然粉底液", brand: "Armani", cat: "化妝品", specs: ["30ml"], orig: 620, sold: "1,400+" },
-p31: { name: "NARS 自然亮采持久粉底液", brand: "NARS", cat: "化妝品", specs: ["30ml"], orig: 460, sold: "1,850+" },
-p32: { name: "MAC Studio Fix 持久控油粉底液 SPF 15", brand: "MAC", cat: "化妝品", specs: ["30ml"], orig: 390, sold: "2,300+" },
-p33: { name: "YSL 恆久完美無瑕粉底液 All Hours", brand: "YSL", cat: "化妝品", specs: ["25ml"], orig: 615, sold: "1,620+" },
-p34: { name: "YSL 妍活青春精華粉底液 Youth Liberator", brand: "YSL", cat: "化妝品", specs: ["30ml"], orig: 615, sold: "980+" }
-};
-```
+      p29: { name: "Jo Malone 英國梨與小蒼蘭香水", brand: "Jo Malone", cat: "防曬／香水", specs: ["100ml"], orig: 1340, sold: "2,690+" },
+      p30: { name: "Armani Luminous Silk 柔亮自然粉底液", brand: "Armani", cat: "化妝品", specs: ["30ml"], orig: 620, sold: "1,400+" },
+      p31: { name: "NARS 自然亮采持久粉底液", brand: "NARS", cat: "化妝品", specs: ["30ml"], orig: 460, sold: "1,850+" },
+      p32: { name: "MAC Studio Fix 持久控油粉底液 SPF 15", brand: "MAC", cat: "化妝品", specs: ["30ml"], orig: 390, sold: "2,300+" },
+      p33: { name: "YSL 恆久完美無瑕粉底液 All Hours", brand: "YSL", cat: "化妝品", specs: ["25ml"], orig: 615, sold: "1,620+" },
+      p34: { name: "YSL 妍活青春精華粉底液 Youth Liberator", brand: "YSL", cat: "化妝品", specs: ["30ml"], orig: 615, sold: "980+" }
+    };
     const IMAGE_MAP = {
       p01: "sk-ii-facial-treatment-essence-230ml.jpg", p02: "estee-lauder-anr-100ml.jpg", p03: "lamer-treatment-lotion.jpg",
       p04: "lamer-the-concentrate.jpg", p05: "lamer-moisturizing-cream.jpg", p06: "hr-black-bandage.jpg",
@@ -244,12 +243,11 @@ p34: { name: "YSL 妍活青春精華粉底液 Youth Liberator", brand: "YSL", ca
       p22: "andbe-standup-set.jpg", p23: "fino-hair-mask.jpg", p24: "cetaphil-body-wash.jpg",
       p25: "diane-body-wash.jpg", p26: "onthebody-perfume-wash.jpg", p27: "loccitane-cherry-shower.jpg",
       p28: "diptyque-doson-100ml.jpg", p29: "jomalone-english-pear-100ml.jpg",
-p30: "armani-luminous-silk.jpg",
-```[cite: 15]
-p31: "nars-light-reflecting-foundation.jpg",
-p32: "mac-studio-fix-fluid.jpg",
-p33: "ysl-all-hours-foundation.jpg",
-p34: "ysl-youth-liberator-foundation.jpg",
+      p30: "armani-luminous-silk.jpg",
+      p31: "nars-light-reflecting-foundation.jpg",
+      p32: "mac-studio-fix-fluid.jpg",
+      p33: "ysl-all-hours-foundation.jpg",
+      p34: "ysl-youth-liberator-foundation.jpg"
     };
     const isAdminMode = new URLSearchParams(window.location.search).get("admin") === "1";
     let allProducts = [], selectedCat = "全部", selectedDist = "全部香港", selectedSpecs = {}, selectedShopByPid = {}, cart = [], currentPage = 1;
