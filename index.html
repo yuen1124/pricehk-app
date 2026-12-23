@@ -11,7 +11,13 @@
       --green-soft: #ecfdf5; --teal-grad: linear-gradient(135deg, #0f766e 0%, #10b981 100%);
     }
     * { box-sizing: border-box; }
-    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang HK", "Noto Sans TC", sans-serif; background: var(--bg); color: var(--text); padding-bottom: 64px; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang HK", "Noto Sans TC", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: calc(env(safe-area-inset-bottom) + 84px);
+    }
     .topbar { position: sticky; top: 0; z-index: 30; background: rgba(255,255,255,0.96); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
     .topbar-inner { max-width: 960px; margin: 0 auto; padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
     .brand-lockup { display: flex; align-items: center; gap: 10px; }
@@ -71,7 +77,22 @@
     .field label { display: block; font-size: 0.84rem; font-weight: 700; margin-bottom: 5px; }
     .field input, .field select { width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; font-size: 0.94rem; }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: #18181b; color: #fff; padding: 10px 16px; border-radius: 999px; font-size: 0.86rem; font-weight: 700; z-index: 80; display: none; }
+    .cart-footer { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; margin-top: 14px; }
+    .toast {
+      position: fixed;
+      bottom: calc(env(safe-area-inset-bottom) + 84px);
+      left: 50%;
+      transform: translateX(-50%);
+      background: #18181b;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      z-index: 9999;
+      display: none;
+      white-space: nowrap;
+    }
     .toast.show { display: block; }
   </style>
 </head>
@@ -117,14 +138,14 @@
         <h2 style="margin:0;font-size:1.15rem;">註冊／登入會員</h2>
         <button id="closeMember" class="btn" type="button">關閉</button>
       </div>
-       <form id="memberForm">
-  <div class="field"><label for="mName">稱呼 / 姓名</label><input id="mName" required placeholder="例如：ABC" /></div>
-  <div class="field"><label for="mEmail">電郵</label><input id="mEmail" type="email" required placeholder="name@example.com" /></div>
-  <input id="mTier" type="hidden" value="會員價" />
-  <div style="display:flex;gap:8px;justify-content:flex-end;">
-    <button id="logoutMember" class="btn" type="button">登出</button>
-    <button type="submit" class="btn primary">儲存會員狀態</button>
-</div>
+      <form id="memberForm">
+        <div class="field"><label for="mName">稱呼 / 姓名</label><input id="mName" required placeholder="例如：ABC" /></div>
+        <div class="field"><label for="mEmail">電郵</label><input id="mEmail" type="email" required placeholder="name@example.com" /></div>
+        <input id="mTier" type="hidden" value="會員價" />
+        <div style="display:flex;gap:8px;justify-content:flex-end;">
+          <button id="logoutMember" class="btn" type="button">登出</button>
+          <button type="submit" class="btn primary">儲存會員狀態</button>
+        </div>
       </form>
     </div>
   </div>
@@ -140,7 +161,7 @@
           <div class="field"><label for="fPid">產品編號</label><select id="fPid"></select></div>
           <div class="field"><label for="fDistrict">地區</label><select id="fDistrict"><option value="全部香港">全部香港</option><option value="銅鑼灣">銅鑼灣</option><option value="旺角">旺角</option><option value="尖沙咀">尖沙咀</option><option value="沙田">沙田</option><option value="觀塘">觀塘</option></select></div>
         </div>
-        <div class="field"><label for="fShop">商戶名稱</label><input id="fShop" required placeholder="例如：My Princess、Salala、Sasa、Donki" /></div>
+        <div class="field"><label for="fShop">商戶名稱</label><input id="fShop" required placeholder="例如：My Princess、Salala、Donki" /></div>
         <div class="grid-2">
           <div class="field"><label for="fPrice">成交／會員價 (HK$)</label><input id="fPrice" type="number" step="0.1" min="1" required /></div>
           <div class="field"><label for="fOrig">原價／正價 (HK$)</label><input id="fOrig" type="number" step="0.1" min="1" /></div>
@@ -161,6 +182,10 @@
         <button id="closeCart" class="btn" type="button">關閉</button>
       </div>
       <div id="cartItems"></div>
+      <div id="cartFooterActions" class="cart-footer">
+        <button id="clearCartBtn" class="btn" type="button">清空清單</button>
+        <button id="submitCartBtn" class="btn primary" type="button">提交清單到後台</button>
+      </div>
     </div>
   </div>
 
@@ -216,12 +241,13 @@
     };
     const isAdminMode = new URLSearchParams(window.location.search).get("admin") === "1";
     let allProducts = [], selectedCat = "全部", selectedDist = "全部香港", selectedSpecs = {}, selectedShopByPid = {}, cart = [], currentPage = 1;
-    const contentEl = document.getElementById("content"), paginationEl = document.getElementById("pagination"), statusTextEl = document.getElementById("statusText"), countTextEl = document.getElementById("countText"), searchInputEl = document.getElementById("searchInput"), memberOnlyEl = document.getElementById("memberOnly"), memberBtnEl = document.getElementById("memberBtn"), memberModalEl = document.getElementById("memberModal"), adminBtnEl = document.getElementById("adminBtn");
+    const contentEl = document.getElementById("content"), paginationEl = document.getElementById("pagination"), statusTextEl = document.getElementById("statusText"), countTextEl = document.getElementById("countText"), searchInputEl = document.getElementById("searchInput"), memberOnlyEl = document.getElementById("memberOnly"), memberBtnEl = document.getElementById("memberBtn"), memberModalEl = document.getElementById("memberModal"), adminBtnEl = document.getElementById("adminBtn"), cartCountEl = document.getElementById("cartCount");
 
     function showToast(msg) { const t = document.getElementById("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(showToast._tm); showToast._tm = setTimeout(() => t.classList.remove("show"), 2600); }
     function loadDrafts() { try { return JSON.parse(localStorage.getItem(DRAFT_KEY) || "[]"); } catch { return []; } }
     function saveDraft(row) { const d = loadDrafts(); d.push(row); localStorage.setItem(DRAFT_KEY, JSON.stringify(d)); }
     function getMemberProfile() { try { return JSON.parse(localStorage.getItem(MEMBER_KEY) || "null"); } catch { return null; } }
+    function syncCartCount() { if (cartCountEl) cartCountEl.textContent = String(cart.length); }
 
     function groupProducts(rows) {
       const map = new Map();
@@ -239,8 +265,8 @@
     }
 
     function renderFilterStrips() {
-      document.getElementById("catStrip").innerHTML = CATEGORIES.map(c => `<button class="pill cat ${c === selectedCat ? "active" : ""}" data-cat="${c}">${c}</button>`).join("");
-      document.getElementById("distStrip").innerHTML = DISTRICTS.map(d => `<button class="pill dist ${d === selectedDist ? "active" : ""}" data-dist="${d}">${d}</button>`).join("");
+      document.getElementById("catStrip").innerHTML = CATEGORIES.map(c => `<button class="pill cat ${c === selectedCat ? "active" : ""}" data-cat="${c}" type="button">${c}</button>`).join("");
+      document.getElementById("distStrip").innerHTML = DISTRICTS.map(d => `<button class="pill dist ${d === selectedDist ? "active" : ""}" data-dist="${d}" type="button">${d}</button>`).join("");
     }
 
     function getFiltered() {
@@ -277,22 +303,29 @@
             ${imgFile ? `<img class="hero-bg-img" src="./${encodeURI(imgFile)}" alt="${p.name}" loading="lazy" onerror="this.style.display='none'" />` : ""}
           </div>
           <div class="card-title">${p.name}</div>
-          <div class="spec-row">${p.specs.map(s => `<button class="spec-chip ${s === activeSpec ? "active" : ""}" data-spec="${p.pid}::${s}">${s}</button>`).join("")}</div>
+          <div class="spec-row">${p.specs.map(s => `<button class="spec-chip ${s === activeSpec ? "active" : ""}" data-spec="${p.pid}::${s}" type="button">${s}</button>`).join("")}</div>
           <div class="price-strip">
             <div><div class="orig-price">原價 HK$${origPrice.toLocaleString()}</div><div class="main-price">${displayPrice ? `HK$${displayPrice.toLocaleString()}` : "待填報價"}</div></div>
-            <button class="add-btn" data-add="${p.pid}">加入清單</button>
+            <button class="add-btn" data-add="${p.pid}" type="button">加入清單</button>
           </div>
           <div class="shops-label">香港各舖頭價錢（${member ? `${member.name} · ${member.tier}` : "點選商戶查看報價"}）：</div>
           ${list.length ? list.map((o, idx) => `<div class="shop-card ${o.price === bestPrice ? "best" : ""} ${idx === activeShopIdx ? "selected" : ""}" data-shop="${p.pid}::${idx}"><div><div class="shop-name"><span>${o.shop}</span><span class="dist-tag">${o.district}</span>${o.price === bestPrice ? `<span class="best-badge">最低價</span>` : ""}${o.tier ? `<span class="member-badge">${o.tier}</span>` : ""}</div><div class="shop-sub">${o.spec || activeSpec}${o.updatedAt ? ` · 更新 ${o.updatedAt}` : ""}</div></div><div class="shop-price">HK$${o.price.toLocaleString()}</div></div>`).join("") : `<div style="color:var(--muted);font-size:0.88rem;padding:8px 0;">暫未有報價，資料更新中。</div>`}
         </article>`;
       }).join("");
-      paginationEl.innerHTML = totalPages <= 1 ? "" : [`<button class="btn" data-page="${currentPage - 1}" ${currentPage === 1 ? "disabled" : ""}>上一頁</button>`, ...Array.from({ length: totalPages }, (_, i) => i + 1).map(pg => `<button class="btn ${pg === currentPage ? "active" : ""}" data-page="${pg}">第 ${pg} 頁</button>`), `<button class="btn" data-page="${currentPage + 1}" ${currentPage === totalPages ? "disabled" : ""}>下一頁</button>`].join("");
+      paginationEl.innerHTML = totalPages <= 1 ? "" : [`<button class="btn" data-page="${currentPage - 1}" type="button" ${currentPage === 1 ? "disabled" : ""}>上一頁</button>`, ...Array.from({ length: totalPages }, (_, i) => i + 1).map(pg => `<button class="btn ${pg === currentPage ? "active" : ""}" data-page="${pg}" type="button">第 ${pg} 頁</button>`), `<button class="btn" data-page="${currentPage + 1}" type="button" ${currentPage === totalPages ? "disabled" : ""}>下一頁</button>`].join("");
     }
 
     function syncMemberUI() {
       const m = getMemberProfile();
-      if (m && m.name) { memberBtnEl.textContent = `${m.name}（${m.tier}）`; memberOnlyEl.checked = true; document.getElementById("mName").value = m.name; document.getElementById("mEmail").value = m.email || ""; document.getElementById("mTier").value = m.tier || "會員價"; }
-      else memberBtnEl.textContent = "加入會員";
+      if (m && m.name) {
+        memberBtnEl.textContent = `${m.name}（${m.tier || "會員價"}）`;
+        memberOnlyEl.checked = true;
+        document.getElementById("mName").value = m.name;
+        document.getElementById("mEmail").value = m.email || "";
+        document.getElementById("mTier").value = m.tier || "會員價";
+      } else {
+        memberBtnEl.textContent = "加入會員";
+      }
     }
 
     async function fetchPrices() {
@@ -310,166 +343,159 @@
       } finally { clearTimeout(timer); render(); }
     }
 
-    function populatePidSelect() { document.getElementById("fPid").innerHTML = Object.entries(CATALOG).map(([pid, m]) => `<option value="${pid}">${pid.toUpperCase()} — ${m.name}</option>`).join(""); }
+    function populatePidSelect() {
+      document.getElementById("fPid").innerHTML = Object.entries(CATALOG).map(([pid, m]) => `<option value="${pid}">${pid.toUpperCase()} — ${m.name}</option>`).join("");
+    }
     if (isAdminMode) adminBtnEl.classList.remove("hidden");
 
     document.getElementById("catStrip").addEventListener("click", e => { const b = e.target.closest("[data-cat]"); if (!b) return; selectedCat = b.dataset.cat; currentPage = 1; renderFilterStrips(); render(); });
     document.getElementById("distStrip").addEventListener("click", e => { const b = e.target.closest("[data-dist]"); if (!b) return; selectedDist = b.dataset.dist; currentPage = 1; renderFilterStrips(); render(); });
+    paginationEl.addEventListener("click", e => { const b = e.target.closest("[data-page]"); if (!b || b.disabled) return; currentPage = Number(b.dataset.page); render(); window.scrollTo({ top: 0, behavior: "smooth" }); });
     document.querySelector(".meta-bar").addEventListener("click", e => { if (e.target && e.target.id === "retryBtn") fetchPrices(); });
+
     contentEl.addEventListener("click", e => {
       const s = e.target.closest("[data-spec]"); if (s) { const [pid, sp] = s.dataset.spec.split("::"); selectedSpecs[pid] = sp; render(); return; }
       const sh = e.target.closest("[data-shop]"); if (sh) { const [pid, idx] = sh.dataset.shop.split("::"); selectedShopByPid[pid] = Number(idx); render(); return; }
-      const a = e.target.closest("[data-add]"); if (a) { const p = allProducts.find(x => x.pid === a.dataset.add); if (!p) return; const o = p.offers[selectedShopByPid[p.pid] ?? 0] || p.offers[0]; cart.push({ name: p.name, shop: o ? o.shop : "待定", price: o ? o.price : 0 }); document.getElementById("cartCount").textContent = cart.length; showToast(`已加入清單：${p.brand}`); }
+      const a = e.target.closest("[data-add]"); if (a) {
+        const p = allProducts.find(x => x.pid === a.dataset.add); if (!p) return;
+        const o = p.offers[selectedShopByPid[p.pid] ?? 0] || p.offers[0];
+        cart.push({ name: p.name, shop: o ? o.shop : "待定", price: o ? o.price : 0 });
+        syncCartCount();
+        showToast(`已加入清單：${p.brand}`);
+      }
     });
-   document.getElementById("memberForm").addEventListener("submit", async e => {
-  e.preventDefault();
-  const profile = {
-    name: document.getElementById("mName").value.trim(),
-    email: document.getElementById("mEmail").value.trim(),
-    tier: "會員價"
-  };
-  localStorage.setItem(MEMBER_KEY, JSON.stringify(profile));
-  syncMemberUI();
-  render();
-  memberModalEl.classList.remove("open");
-  showToast("已啟用會員價");
 
-  try {
-    await fetch(API_URL, {
-      method: "POST",
-      mode: "no-cors",
-      headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify({
-        action: "register_member",
-        name: profile.name,
-        email: profile.email,
-        tier: profile.tier
-      })
-    });
-  } catch {}
-});
-
-document.getElementById("logoutMember").addEventListener("click", () => {
-  localStorage.removeItem(MEMBER_KEY);
-  document.getElementById("memberForm").reset();
-  syncMemberUI();
-  render();
-  memberModalEl.classList.remove("open");
-  showToast("已登出會員");
-});
     memberBtnEl.addEventListener("click", () => memberModalEl.classList.add("open"));
+    adminBtnEl.addEventListener("click", () => document.getElementById("adminModal").classList.add("open"));
     document.getElementById("closeMember").addEventListener("click", () => memberModalEl.classList.remove("open"));
-    document.getElementById("memberForm").addEventListener("submit", async e => {
-  e.preventDefault();
-  const profile = {
-    name: document.getElementById("mName").value.trim(),
-    email: document.getElementById("mEmail").value.trim(),
-    tier: document.getElementById("mTier").value
-  };
-  localStorage.setItem(MEMBER_KEY, JSON.stringify(profile));
-  syncMemberUI();
-  render();
-  memberModalEl.classList.remove("open");
-  showToast(`已啟用${profile.tier}`);
-
-  try {
-    await fetch(API_URL, {
-      method: "POST",
-      mode: "no-cors",
-      headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify({
-        action: "register_member",
-        name: profile.name,
-        email: profile.email,
-        tier: profile.tier
-      })
-    });
-  } catch {}
-});
     document.getElementById("closeAdmin").addEventListener("click", () => document.getElementById("adminModal").classList.remove("open"));
-function renderCartModal() {
-  const box = document.getElementById("cartItems");
-  if (!cart.length) {
-    box.innerHTML = `<div style="padding:16px 0;color:#666;text-align:center;">清單暫時空白</div>`;
-    return;
-  }
-  const total = cart.reduce((sum, c) => sum + (Number(c.price) || 0), 0);
-  box.innerHTML =
-    cart.map((c, idx) => `
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid #eee;">
-        <div style="flex:1;min-width:0;">
-          <div style="font-weight:600;line-height:1.3;">${c.name}</div>
-          <div style="font-size:0.85rem;color:#666;">${c.shop || "待定商戶"}</div>
-        </div>
-        <div style="font-weight:700;white-space:nowrap;">${Number(c.price) > 0 ? "HK$" + c.price : "待定"}</div>
-        <button type="button" class="btn" data-remove-cart="${idx}" style="padding:4px 8px;font-size:0.8rem;">移除</button>
-      </div>
-    `).join("") +
-    `<div style="display:flex;justify-content:flex-end;margin-top:10px;font-weight:700;">小計：HK$${total}</div>`;
-}
+    document.getElementById("closeCart").addEventListener("click", () => document.getElementById("cartModal").classList.remove("open"));
 
-document.getElementById("cartBtn").addEventListener("click", () => {
-  renderCartModal();
-  document.getElementById("cartModal").classList.add("open");
-});
-
-document.getElementById("cartItems").addEventListener("click", e => {
-  const rm = e.target.closest("[data-remove-cart]");
-  if (!rm) return;
-  cart.splice(Number(rm.dataset.removeCart), 1);
-  cartBtnEl.textContent = `清單 ${cart.length}`;
-  renderCartModal();
-});
-
-document.getElementById("clearCartBtn").addEventListener("click", () => {
-  cart.length = 0;
-  cartBtnEl.textContent = "清單 0";
-  renderCartModal();
-});
-
-document.getElementById("submitCartBtn").addEventListener("click", async () => {
-  if (!cart.length) {
-    showToast("清單係空嘅");
-    return;
-  }
-  let profile = {};
-  try { profile = JSON.parse(localStorage.getItem(MEMBER_KEY)) || {}; } catch {}
-  const total = cart.reduce((sum, c) => sum + (Number(c.price) || 0), 0);
-
-  try {
-    await fetch(API_URL, {
-      method: "POST",
-      mode: "no-cors",
-      headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify({
-        action: "save_cart",
-        name: profile.name || "",
-        email: profile.email || "",
-        tier: profile.tier || "會員價",
-        total,
-        items: cart
-      })
+    document.querySelectorAll(".modal-backdrop").forEach(backdrop => {
+      backdrop.addEventListener("click", e => { if (e.target === backdrop) backdrop.classList.remove("open"); });
     });
-    showToast("已提交清單到後台");
-  } catch {
-    showToast("提交失敗，請再試");
-  }
-});
+
+    document.getElementById("memberForm").addEventListener("submit", async e => {
+      e.preventDefault();
+      const profile = {
+        name: document.getElementById("mName").value.trim(),
+        email: document.getElementById("mEmail").value.trim(),
+        tier: document.getElementById("mTier").value || "會員價"
+      };
+      localStorage.setItem(MEMBER_KEY, JSON.stringify(profile));
+      syncMemberUI();
+      render();
+      memberModalEl.classList.remove("open");
+      showToast(`已啟用${profile.tier}`);
+      try {
+        await fetch(API_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "register_member", name: profile.name, email: profile.email, tier: profile.tier })
+        });
+      } catch {}
+    });
+
+    document.getElementById("logoutMember").addEventListener("click", () => {
+      localStorage.removeItem(MEMBER_KEY);
+      document.getElementById("memberForm").reset();
+      memberOnlyEl.checked = false;
+      syncMemberUI();
+      render();
+      memberModalEl.classList.remove("open");
+      showToast("已登出會員");
+    });
+
+    function renderCartModal() {
+      const box = document.getElementById("cartItems");
+      if (!cart.length) {
+        box.innerHTML = `<div style="padding:16px 0;color:#666;text-align:center;">清單暫時空白</div>`;
+        return;
+      }
+      const total = cart.reduce((sum, c) => sum + (Number(c.price) || 0), 0);
+      box.innerHTML =
+        cart.map((c, idx) => `
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid #eee;">
+            <div style="flex:1;min-width:0;">
+              <div style="font-weight:600;line-height:1.3;">${c.name}</div>
+              <div style="font-size:0.85rem;color:#666;">${c.shop || "待定商戶"}</div>
+            </div>
+            <div style="font-weight:700;white-space:nowrap;">${Number(c.price) > 0 ? "HK$" + c.price : "待定"}</div>
+            <button type="button" class="btn" data-remove-cart="${idx}" style="padding:4px 8px;font-size:0.8rem;">移除</button>
+          </div>
+        `).join("") +
+        `<div style="display:flex;justify-content:flex-end;margin-top:10px;font-weight:700;">小計：HK$${total}</div>`;
+    }
+
+    document.getElementById("cartBtn").addEventListener("click", () => {
+      renderCartModal();
+      document.getElementById("cartModal").classList.add("open");
+    });
+
+    document.getElementById("cartItems").addEventListener("click", e => {
+      const rm = e.target.closest("[data-remove-cart]");
+      if (!rm) return;
+      cart.splice(Number(rm.dataset.removeCart), 1);
+      syncCartCount();
+      renderCartModal();
+    });
+
+    document.getElementById("clearCartBtn").addEventListener("click", () => {
+      cart.length = 0;
+      syncCartCount();
+      renderCartModal();
+    });
+
+    document.getElementById("submitCartBtn").addEventListener("click", async () => {
+      if (!cart.length) { showToast("清單係空嘅"); return; }
+      let profile = {};
+      try { profile = JSON.parse(localStorage.getItem(MEMBER_KEY)) || {}; } catch {}
+      const total = cart.reduce((sum, c) => sum + (Number(c.price) || 0), 0);
+      try {
+        await fetch(API_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "save_cart", name: profile.name || "", email: profile.email || "", tier: profile.tier || "會員價", total, items: cart })
+        });
+        showToast("已提交清單到後台");
+      } catch {
+        showToast("提交失敗，請再試");
+      }
+    });
+
     document.getElementById("adminForm").addEventListener("submit", async e => {
-      e.preventDefault(); const pid = document.getElementById("fPid").value;
-      const payload = { product_id: pid, product_name: CATALOG[pid].name, district: document.getElementById("fDistrict").value, shop_name: document.getElementById("fShop").value.trim(), price: Number(document.getElementById("fPrice").value), orig_price: Number(document.getElementById("fOrig").value) || CATALOG[pid].orig, spec: document.getElementById("fSpec").value.trim() || CATALOG[pid].specs[0], price_tier: document.getElementById("fTier").value, updated_at: new Date().toISOString().slice(0, 10) };
+      e.preventDefault();
+      const pid = document.getElementById("fPid").value;
+      const payload = {
+        product_id: pid,
+        product_name: CATALOG[pid].name,
+        district: document.getElementById("fDistrict").value,
+        shop_name: document.getElementById("fShop").value.trim(),
+        price: Number(document.getElementById("fPrice").value),
+        orig_price: Number(document.getElementById("fOrig").value) || CATALOG[pid].orig,
+        spec: document.getElementById("fSpec").value.trim() || CATALOG[pid].specs[0],
+        price_tier: document.getElementById("fTier").value,
+        updated_at: new Date().toISOString().slice(0, 10)
+      };
       saveDraft(payload);
       allProducts = groupProducts(allProducts.flatMap(p => p.offers.map(o => ({ product_id: p.pid, shop_name: o.shop, district: o.district, price: o.price, orig_price: o.orig, spec: o.spec, price_tier: o.tier, updated_at: o.updatedAt }))));
       render();
-      try { await fetch(API_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(payload) }); showToast("已送出至 Google Sheets"); }
-      catch { showToast("已存為本機草稿"); }
+      try {
+        await fetch(API_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(payload) });
+        showToast("已送出至 Google Sheets");
+      } catch {
+        showToast("已存為本機草稿");
+      }
       document.getElementById("adminModal").classList.remove("open");
     });
+
     document.getElementById("searchBtn").addEventListener("click", () => { currentPage = 1; render(); });
     searchInputEl.addEventListener("keydown", e => { if (e.key === "Enter") { currentPage = 1; render(); } });
     memberOnlyEl.addEventListener("change", () => { currentPage = 1; render(); });
 
-    populatePidSelect(); renderFilterStrips(); syncMemberUI(); allProducts = groupProducts([]); render(); fetchPrices();
+    populatePidSelect(); renderFilterStrips(); syncMemberUI(); syncCartCount(); allProducts = groupProducts([]); render(); fetchPrices();
   </script>
 </body>
 </html>
