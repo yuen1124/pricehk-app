@@ -192,7 +192,7 @@
   <div id="toast" class="toast"></div>
 
   <script>
-   const API_URL = "https://script.google.com/macros/s/AKfycbxAmeQWHuuZvwJC5-v0x5hT8IoG8YinrL5AkiSG49-ajlCdIfewLKbOM5FzrXn6VY8O/exec";
+    const API_URL = "https://script.google.com/macros/s/AKfycbxAmeQWHuuZvwJC5-v0x5hT8IoG8YinrL5AkiSG49-ajlCdIfewLKbOM5FzrXn6VY8O/exec";
     const PAGE_SIZE = 5, MEMBER_KEY = "pricehk_member_v1", DRAFT_KEY = "pricehk_admin_drafts_v1";
     const CATEGORIES = ["全部", "唇膏", "化妝品", "洗頭水", "護髮素", "精華／面霜", "防曬／香水"];
     const DISTRICTS = ["全部香港", "銅鑼灣", "旺角", "尖沙咀", "沙田", "觀塘"];
@@ -258,6 +258,23 @@
     function saveDraft(row) { const d = loadDrafts(); d.push(row); localStorage.setItem(DRAFT_KEY, JSON.stringify(d)); }
     function getMemberProfile() { try { return JSON.parse(localStorage.getItem(MEMBER_KEY) || "null"); } catch { return null; } }
     function syncCartCount() { if (cartCountEl) cartCountEl.textContent = String(cart.length); }
+    const normSpec = (s) => String(s || "").replace(/\s+/g, "").toLowerCase();
+
+    function getOffersForProduct(p, activeSpec) {
+      const baseOffers = p.offers.filter(o =>
+        (selectedDist === "全部香港" || o.district === selectedDist || o.district === "全部香港") &&
+        (!memberOnlyEl.checked || /會員|尊貴/.test(o.tier) || p.offers.every(x => !/會員|尊貴/.test(x.tier)))
+      );
+      const specOffers = activeSpec
+        ? baseOffers.filter(o => normSpec(o.spec) === normSpec(activeSpec) || normSpec(o.spec).includes(normSpec(activeSpec)))
+        : baseOffers;
+      return {
+        baseOffers,
+        specOffers,
+        list: specOffers.length ? specOffers : baseOffers,
+        noSpecMatch: Boolean(activeSpec && baseOffers.length && !specOffers.length)
+      };
+    }
 
     function groupProducts(rows) {
       const map = new Map();
@@ -265,11 +282,15 @@
       const list = Array.isArray(rows) ? rows : [];
       [...list, ...loadDrafts()].forEach((r) => {
         if (!r || typeof r !== "object") return;
-        const pid = String(r.product_id || "").trim().toLowerCase();
+        const rawPid = String(r.product_id || "").trim().toLowerCase();
+        const match = rawPid.match(/^(p\d+)[-_](.+)$/);
+        const pid = match ? match[1] : rawPid;
+        const inferredSpec = match ? match[2] : "";
         if (!map.has(pid)) return;
         const item = map.get(pid), shop = String(r.shop_name || "").trim(), price = Number(r.member_price || r.price);
         if (!shop || !Number.isFinite(price) || price <= 0) return;
-        item.offers.push({ shop, district: String(r.district || "全部香港").trim(), price, orig: Number(r.orig_price || r.public_price) || item.orig, spec: String(r.spec || item.specs[0] || "").trim(), tier: String(r.price_tier || r.member_tier || "").trim(), updatedAt: String(r.updated_at || "").trim() });
+        const spec = String(r.spec || inferredSpec || item.specs[0] || "").trim();
+        item.offers.push({ shop, district: String(r.district || "全部香港").trim(), price, orig: Number(r.orig_price || r.public_price) || item.orig, spec, tier: String(r.price_tier || r.member_tier || "").trim(), updatedAt: String(r.updated_at || "").trim() });
       });
       return Array.from(map.values()).map((item) => { item.offers.sort((a, b) => a.price - b.price); return item; });
     }
@@ -296,10 +317,9 @@
       const items = filtered.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE), member = getMemberProfile();
       countTextEl.textContent = `顯示 ${items.length} / ${filtered.length} 款（每頁 ${PAGE_SIZE} 件）`;
       contentEl.innerHTML = items.map((p) => {
-        const visibleOffers = p.offers.filter(o => (selectedDist === "全部香港" || o.district === selectedDist || o.district === "全部香港") && (!memberOnlyEl.checked || /會員|尊貴/.test(o.tier) || p.offers.every(x => !/會員|尊貴/.test(x.tier))));
-        const list = visibleOffers.length ? visibleOffers : p.offers;
-        const bestPrice = list.length ? list[0].price : null;
         const activeSpec = selectedSpecs[p.pid] || p.specs[0] || "";
+        const { list, noSpecMatch } = getOffersForProduct(p, activeSpec);
+        const bestPrice = list.length ? list[0].price : null;
         const activeShopIdx = selectedShopByPid[p.pid] ?? 0;
         const activeOffer = list[activeShopIdx] || list[0] || null;
         const displayPrice = activeOffer ? activeOffer.price : null;
@@ -319,7 +339,7 @@
             <button class="add-btn" data-add="${p.pid}" type="button">加入清單</button>
           </div>
           <div class="shops-label">香港各舖頭價錢（${member ? `${member.name} · ${member.tier}` : "點選商戶查看報價"}）：</div>
-          ${list.length ? list.map((o, idx) => `<div class="shop-card ${o.price === bestPrice ? "best" : ""} ${idx === activeShopIdx ? "selected" : ""}" data-shop="${p.pid}::${idx}"><div><div class="shop-name"><span>${o.shop}</span><span class="dist-tag">${o.district}</span>${o.price === bestPrice ? `<span class="best-badge">最低價</span>` : ""}${o.tier ? `<span class="member-badge">${o.tier}</span>` : ""}</div><div class="shop-sub">${o.spec || activeSpec}${o.updatedAt ? ` · 更新 ${o.updatedAt}` : ""}</div></div><div class="shop-price">HK$${o.price.toLocaleString()}</div></div>`).join("") : `<div style="color:var(--muted);font-size:0.88rem;padding:8px 0;">暫未有報價，資料更新中。</div>`}
+          ${list.length ? list.map((o, idx) => `<div class="shop-card ${o.price === bestPrice ? "best" : ""} ${idx === activeShopIdx ? "selected" : ""}" data-shop="${p.pid}::${idx}"><div><div class="shop-name"><span>${o.shop}</span><span class="dist-tag">${o.district}</span>${o.price === bestPrice ? `<span class="best-badge">最低價</span>` : ""}${o.tier ? `<span class="member-badge">${o.tier}</span>` : ""}</div><div class="shop-sub">${o.spec || activeSpec}${o.updatedAt ? ` · 更新 ${o.updatedAt}` : ""}</div></div><div class="shop-price">HK$${o.price.toLocaleString()}</div></div>`).join("") : `<div style="color:var(--muted);font-size:0.88rem;padding:8px 0;">${noSpecMatch ? `暫未有 ${activeSpec} 報價，已顯示其他容量。` : "暫未有報價，資料更新中。"}</div>`}
         </article>`;
       }).join("");
       paginationEl.innerHTML = totalPages <= 1 ? "" : [`<button class="btn" data-page="${currentPage - 1}" type="button" ${currentPage === 1 ? "disabled" : ""}>上一頁</button>`, ...Array.from({ length: totalPages }, (_, i) => i + 1).map(pg => `<button class="btn ${pg === currentPage ? "active" : ""}" data-page="${pg}" type="button">第 ${pg} 頁</button>`), `<button class="btn" data-page="${currentPage + 1}" type="button" ${currentPage === totalPages ? "disabled" : ""}>下一頁</button>`].join("");
@@ -357,19 +377,20 @@
       document.getElementById("fPid").innerHTML = Object.entries(CATALOG).map(([pid, m]) => `<option value="${pid}">${pid.toUpperCase()} — ${m.name}</option>`).join("");
     }
 
-
     document.getElementById("catStrip").addEventListener("click", e => { const b = e.target.closest("[data-cat]"); if (!b) return; selectedCat = b.dataset.cat; currentPage = 1; renderFilterStrips(); render(); });
     document.getElementById("distStrip").addEventListener("click", e => { const b = e.target.closest("[data-dist]"); if (!b) return; selectedDist = b.dataset.dist; currentPage = 1; renderFilterStrips(); render(); });
     paginationEl.addEventListener("click", e => { const b = e.target.closest("[data-page]"); if (!b || b.disabled) return; currentPage = Number(b.dataset.page); render(); window.scrollTo({ top: 0, behavior: "smooth" }); });
     document.querySelector(".meta-bar").addEventListener("click", e => { if (e.target && e.target.id === "retryBtn") fetchPrices(); });
 
     contentEl.addEventListener("click", e => {
-      const s = e.target.closest("[data-spec]"); if (s) { const [pid, sp] = s.dataset.spec.split("::"); selectedSpecs[pid] = sp; render(); return; }
+      const s = e.target.closest("[data-spec]"); if (s) { const [pid, sp] = s.dataset.spec.split("::"); selectedSpecs[pid] = sp; selectedShopByPid[pid] = 0; render(); return; }
       const sh = e.target.closest("[data-shop]"); if (sh) { const [pid, idx] = sh.dataset.shop.split("::"); selectedShopByPid[pid] = Number(idx); render(); return; }
       const a = e.target.closest("[data-add]"); if (a) {
         const p = allProducts.find(x => x.pid === a.dataset.add); if (!p) return;
-        const o = p.offers[selectedShopByPid[p.pid] ?? 0] || p.offers[0];
-        cart.push({ name: p.name, shop: o ? o.shop : "待定", price: o ? o.price : 0 });
+        const activeSpec = selectedSpecs[p.pid] || p.specs[0] || "";
+        const { list } = getOffersForProduct(p, activeSpec);
+        const o = list[selectedShopByPid[p.pid] ?? 0] || list[0] || p.offers[0];
+        cart.push({ name: `${p.name}${activeSpec ? ` (${activeSpec})` : ""}`, shop: o ? o.shop : "待定", price: o ? o.price : 0 });
         syncCartCount();
         showToast(`已加入清單：${p.brand}`);
       }
